@@ -54,7 +54,7 @@ h+=`<div class="card"><b>கடன் கணக்கு (தனி)</b>`+(S.loa
  let a='';
  if(role=='m'){a='<div class="card"><b>நான் செலுத்தினேன்</b>';if(!me)a+='<p>முதலில் உங்கள் பெயரைத் தேர்வு செய்க.</p>';else{a+='<p>QR/UPI-ல் Kannan-க்கு செலுத்திய பிறகு மட்டும் அழுத்தவும்.</p>நாள்: <input type="date" id="pd" value="${S.today}" min="${P.st}" max="${S.today<P.en?S.today:P.en}"><br><button onclick="paid(\'save\')">இந்த நாள் ${R(P.daily)} செலுத்தினேன்</button>';
   S.loans.filter(l=>String(l.member)==String(me)).forEach(l=>{const n=nextInst(l);if(n)a+=`<button onclick="paid('loan',${l.id})">தவணை ${R(n.tot)} செலுத்தினேன்</button>`})}a+='</div>'}
- document.getElementById('act').innerHTML=a;
+ document.getElementById('act').innerHTML=a;{const pd=document.getElementById('pd');if(pd){pd.min=P.st;pd.max=S.today<P.en?S.today:P.en;pd.value=pd.max}}
  let d='';
  if(role=='a'){const pe=S.pay.filter(p=>p.status=='pending');
   d=`<div class="card"><b>சரிபார்க்க வேண்டியவை (${pe.length})</b>`+pe.map(p=>`<p>${nm(p.member)} – ${p.type=='save'?'சேமிப்பு '+dd(p.day||S.today):'தவணை'} ${R(p.amount)}<br><button onclick="adm('confirm',{id:${p.id}})">உறுதி</button><button class=r onclick="adm('reject',{id:${p.id}})">நிராகரி</button></p>`).join('')+'</div>'+
