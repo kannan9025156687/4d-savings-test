@@ -206,7 +206,7 @@ function admBorrowers(){const bs=S.borrowers||[];if(!S.admin)return '';
  let o=`<div class="card"><b>வெளியாட்கள் (கடன்)</b><p style="font-size:13px">குழு உறுப்பினர் இல்லாதவர்களுக்கு கொடுக்கும் கடன். அவர்கள் குழு விவரங்களையோ சேமிப்பையோ பார்க்க முடியாது; அவர்களுக்கு அவர்கள் கடன் மட்டும் தெரியும்.</p>`;
  if(bs.length)o+=bTable(true);
  o+=`<p>புதிய வெளியாள் <input id="bn" maxlength="40" placeholder="பெயர்"> <input id="bp" inputmode="numeric" placeholder="கைபேசி எண்" style="width:130px"> <button onclick="addB()">சேர்</button></p>`;
- if(bs.length){o+=`<p style="font-size:13px">உள்நுழைவு குறியீடு: `+bs.map(b=>`<button class=w onclick="invite('${b.id}')">${esc(b.name)}</button>`).join(' ')+`</p>`;
+ if(bs.length){o+=`<p style="font-size:13px">உள்நுழைவு குறியீடு: `+bs.map(b=>`<button class=w onclick="invite('${b.id}')">${esc(b.name)}</button>`).join(' ')+`</p>`;if(newCode&&bs.some(b=>String(b.id)==String(newCode.m)))o+=`<p style="font-size:13px">குறியீடு: <b style="font-size:20px;letter-spacing:2px">${newCode.c}</b> · 24 மணி நேரம் மட்டும். அவரிடம் தனியாகக் கொடுங்கள்.</p>`;
   o+=`<p style="font-size:13px">கடன் கொடு: <select id="bl">`+bs.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')+`</select> தொகை <input id="ba" type="number" style="width:90px"> தவணை <input id="bt" type="number" value="10" style="width:55px"> வட்டி% <input id="br" type="number" value="10" style="width:55px"> <button onclick="addLoanB()">கடன் பதிவு</button></p>`;}
  o+=`</div>`;return o}
 async function addB(){const j=await call({action:'addBorrower',name:document.getElementById('bn').value,phone:document.getElementById('bp').value});apply(j,'வெளியாள் சேர்க்கப்பட்டது ✔')}
