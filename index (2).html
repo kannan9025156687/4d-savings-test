@@ -1,0 +1,316 @@
+<!DOCTYPE html><html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4D சேமிப்பு</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#f3f6f4;color:#1b2b22}header{background:#14683b;color:#fff;padding:12px 14px}
+.demo{background:#ffe08a;color:#5a4300;padding:6px 14px;font-size:13px}main{padding:12px;max-width:720px;margin:auto}
+.card{background:#fff;border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 1px 3px #0002}.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.k{background:#e8f4ec;border-radius:10px;padding:10px}.k b{font-size:20px;display:block}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 3px;border-bottom:1px solid #eee;text-align:left}
+button{background:#14683b;color:#fff;border:0;border-radius:8px;padding:9px 12px;font-size:15px;margin:2px}button.r{background:#b3261e}button.w{background:#777}
+button{transition:transform .08s,filter .08s}button:active{transform:scale(.93);filter:brightness(.8)}button:disabled{opacity:.55}.sp{display:inline-block;width:12px;height:12px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px;margin-right:4px}@keyframes s{to{transform:rotate(360deg)}}#msg.okm{background:#d9f2e1;color:#0d5a2c;animation:pl .5s}#msg.er{background:#fde0de;color:#8c1d18;animation:sh .4s}@keyframes pl{0%{transform:scale(.9)}60%{transform:scale(1.04)}100%{transform:scale(1)}}@keyframes sh{20%{transform:translateX(-6px)}60%{transform:translateX(6px)}}.tick{position:fixed;z-index:9;font-size:44px;color:#14683b;background:#fff;border-radius:50%;width:70px;height:70px;line-height:70px;text-align:center;box-shadow:0 2px 12px #0004;pointer-events:none;animation:tk .9s ease-out forwards}.tick.x{color:#b3261e}@keyframes tk{0%{transform:scale(.2);opacity:0}30%{transform:scale(1.2);opacity:1}100%{transform:scale(1) translateY(-40px);opacity:0}}.tp{font-size:17px}input,select{padding:8px;font-size:15px;margin:2px;max-width:100%}.ok{color:#14683b}.pe{color:#b36b00}.bad{color:#b3261e}a.nl{color:#14683b;font-weight:600;text-decoration:underline}.upibox{text-align:center;background:#f7fbf8;border:1px dashed #b9d7c5;border-radius:10px;padding:10px;margin:10px 0}.upibox img{image-rendering:pixelated;background:#fff;border-radius:6px;border:1px solid #dbe9e0}.warn{background:#fff4e0;color:#7a4b00;border-radius:8px;padding:8px;font-size:13px;margin-top:8px;text-align:left;line-height:1.45}.rq{border-bottom:1px solid #eee;padding:6px 0;font-size:15px}.rq:last-child{border-bottom:0}</style></head><body>
+<header><b>4D சேமிப்பு குழு</b> <span id="who" style="float:right"></span></header>
+<main>
+<div id="login"></div>
+<div id="dash"></div><div id="act"></div><div id="adm"></div>
+<div id="msg" style="padding:6px;color:#b36b00"></div>
+</main>
+<script>
+const API='https://script.google.com/macros/s/AKfycbzrAU1kuhox7emsJLaFeMRC1ThTVIEKEnNgIEIb0-PmbxHNScyUMljS1ZchZkC8uyhJVw/exec';
+let S=null,role='v',me='',token=sessionStorage.getItem('4d-t')||'',newCode=null;
+const NAMES={1:'கண்ணன்',2:'சத்யா',3:'சிவா',4:'வடுகபட்டி'};
+let MEMBERS=null;
+function memList(){return (MEMBERS&&MEMBERS.length)?MEMBERS:[1,2,3,4].map(function(i){return {id:String(i),name:NAMES[i]}})}
+function memOpts(){return memList().map(function(m){return '<option value="'+m.id+'">'+esc(m.name)+'</option>'}).join('')}
+function memName(id){const l=memList().filter(function(x){return String(x.id)==String(id)})[0];return l?l.name:(NAMES[id]||String(id))}
+async function loadNames(){try{const j=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'names'})})).json();if(j&&j.ok&&j.names&&j.names.length)MEMBERS=j.names}catch(e){}}
+function istDate(ms){const p={};new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ms)).forEach(function(x){p[x.type]=x.value});return p.year+'-'+p.month+'-'+p.day}
+const isB=x=>/^B\d+$/.test(String(x));
+const R=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const UPIPA='onlyfaryou-3@okicici',UPIPN='Postal%20Payment%20Bank';
+const QRIMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcIAAAHCAQAAAABUY/ToAAADnElEQVR4nO2cS4rkMAyGP00CvUygD1BHsW/WV0uOUgcYsJcNDpqFH3Gqi5lh6Jp6IC1CUpWPOCDk35IcUf7N1h//CIKRRhpppJFGGmnk45FSbMxnrDIiPorkf30UyQcREfF3Hq2Rj0Wiqqo4VVUNg+oypfIb0+HgwqDdzctzvaeRtydjjS/u/KasMgJsOQ6phnImkv/4nmca+ZqkeACnn4I7j+jCJr3n3OKZRr4kGUdgUhUP4DT9h2ca+aRkDTCTAhFYT8VflDijq39TYFCI0Cckn+s9jbw5uYqIyAy484h4Bs2HjwDi44j4PKuVtdqTvqeRNyBzHDoUPDZRSOg6DyhxE5gSenHXk72nkbcmxVPSQOUyiuBCuUcXNtlDlfhveaaRr0LmXJCqJmBKWT/XNFCiJo7IZ+XS8kNG9lb8JQyqC0PzppZezLdUnb1M5kNGXiV1mWocKmuwEV0AXRhUfHwrYYlomtrI35FxzJnoLIBgE/FUTb3EssoX/xijNfJByKKHFoYsdmCf0NpZVte5aNaI53pPI29H9npIw9CUEeDCUFfzU0I1UA/mQ0b21q3L8pIsFBGdD8uU6BR3kd3mQ0Zeklk1rzLCelIVmYvskY8cjIo8omik+47WyMciW70sgVu2EdhGiGPSVUBXGZKu85CEKSBOt1HvN1ojH5Gs/WY0PVSntn1Wy+ZCWerbXGbkFbJUM04pZ4UAEDklRObekeQjfNszjXwV8lDroF95kbON7Mv/mou0XlgjD9bPZW0GW6C6ytRi06Gp2nzIyGpNUwdY/aDClEo/yDoHxIUNgdL4oevpU0xTG3m0Q92+RJo+Y50vUym3LliO0cgLK3Fo9aB5RX/6FIjvSYnv0DZ3iDsL6sJ8z9Ea+YjkQT9PqdtuVsr4h+izdxdZHDKyWZnKQkn+dPVV2qWrHWqWHzLyil3Uyy5rY61edqGWzIeMrJb1kMCgQnxXYUqIC7PgdJNyx5Tbz+4+WiMfkWxxqNje55GlUFe87/JIFoeMvCT3737UeSuhei5tjeJrf2y/4/UZ39PIW5Bfvvuhudlj6EJQt6/D4pCRX634UKA1LjYlvfeladnhYZrayK92+UEPJb4j8Kbk/fYCwvRz1NUPCbC5zMi/Ip1+yv71BgAk7/Com4YeabRG3pe8/h20Bah56rbZte7wMD1k5NE6sbMnposoOopo2oYP8yEjOxP98z1Xzb5xbqSRRhpppJFGvgj5CxS/Nf7wW7xDAAAAAElFTkSuQmCC';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function dt(s){s=String(s||'');return s.length>15?s.slice(8,10)+'-'+s.slice(5,7)+' '+s.slice(11,16):''}
+function upiUrl(am){let u='upi://pay?pa='+UPIPA+'&pn='+UPIPN+'&cu=INR';if(am)u+='&am='+(+am).toFixed(2);return u}
+function upiSync(){const v=document.getElementById('upa');if(!v)return;const u=upiUrl(v.value);['qrA','upiA'].forEach(id=>{const e=document.getElementById(id);if(e)e.setAttribute('href',u)})}
+function upiCard(P){const q=penBal(me);let o='<option value="">தொகையை நானே உள்ளிடுவேன்</option><option value="'+P.daily+'">சேமிப்பு '+R(P.daily)+'</option>';
+ if(q.left>0)o+='<option value="'+q.left+'">அபராதம் '+R(q.left)+'</option>';
+ S.loans.filter(l=>String(l.member)==String(me)).forEach(l=>{const x=nextInst(l);if(x)o+='<option value="'+Math.round(x.tot)+'">தவணை '+R(x.tot)+'</option>'});
+ return '<div class="upibox"><div style="font-size:13px;color:#555">Kannan-க்கு செலுத்த வேண்டியது</div>'
+ +'<a id="qrA" href="'+upiUrl('')+'"><img id="qrI" src="'+QRIMG+'" width="176" height="176" alt="UPI QR '+UPIPA+'"></a>'
+ +'<div style="font-size:15px;margin-top:6px">UPI ஐடி: <a id="upiA" class="nl" href="'+upiUrl('')+'">'+UPIPA+'</a></div>'
+ +'<div style="margin-top:8px;font-size:14px">தொகை <select id="upa" onchange="upiSync()">'+o+'</select></div>'
+ +'<div style="font-size:13px;margin-top:6px;color:#555">QR-ஐ ஸ்கேன் செய்யவும் அல்லது UPI ஐடியை அழுத்தவும். GPay / PhonePe / Paytm திறக்கும்.</div>'
+ +'<div class="warn">இது தானாக பணம் அனுப்பாது. தொகையை நீங்கள் உங்கள் UPI செயலியில் உறுதி செய்த பிறகே பணம் செல்லும். பணம் செலுத்திய பிறகு மட்டும் கீழே உள்ள பொத்தானை அழுத்தவும்; admin சரிபார்த்த பிறகே கணக்கில் சேரும்.</div></div>'}
+function byNames(v){const a=String(v||'').split(',').filter(Boolean);return a.length?a.map(x=>nm(x)).join(', '):'—'}
+function reqLine(q){const pl=q.plan||planFor(q.amount,q.days,q.rate);let s='<div class="rq"><b>'+nm(q.member)+'</b> – '+R(q.amount);
+ s+='<br><span style="font-size:13px">'+pl.days+' நாள் · '+pl.n+' தவணை · வட்டி '+R(pl.interest)+' · மொத்தம் '+R(pl.total)+' · தினசாலை '+R(pl.daily)+(pl.last!=pl.daily?' (கடைசி '+R(pl.last)+')':'')+'</span>';
+ if(q.reason)s+='<br><span style="font-size:13px">காரணம்: '+esc(q.reason)+'</span>';
+ s+='<br><span style="font-size:12px;color:#666">கேட்ட நேரம்: '+dt(q.at)+'</span><br>';
+ if(q.status=='pending')s+='<b class=pe>⏳ எதிர்ப்பு யாரும் சொல்லவில்லை என்றால் நிர்வாகி உறுதி செய்வார்</b>';
+ else if(q.status=='objected')s+='<b style="color:#b3261e">⚠ எதிர்ப்பு உள்ளது – நிர்வாகி முடிவு செய்வார்</b><br><span style="font-size:13px">எதிர்த்தவர்: <b>'+byNames(q.by)+'</b></span>';
+ else if(q.status=='ok')s+='<b class=ok>✔ கடன் பதிவானது</b><span style="font-size:12px"> · நிர்வாகி உறுதி செய்தார் '+dt(q.da)+'</span>';
+ else s+='<b style="color:#b3261e">✘ நிராகரிக்கப்பட்டது</b><span style="font-size:12px"> · நிர்வாகி '+dt(q.da)+'</span>';
+ if(q.status=='pending'&&me&&String(q.member)!=String(me))s+='<br><button class=r onclick="objectLoan('+q.id+')">நான் எதிர்க்கிறேன்</button>';
+ return s+'</div>'}
+
+let lastB=null;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b){lastB=b;if(navigator.vibrate)navigator.vibrate(20)}},true);
+function fx(ok){const r=lastB&&lastB.isConnected?lastB.getBoundingClientRect():{left:innerWidth/2-35,top:innerHeight/2,width:70};const t=document.createElement('div');t.className='tick'+(ok?'':' x');t.textContent=ok?'✓':'✗';t.style.left=Math.max(4,Math.min(innerWidth-74,r.left+r.width/2-35))+'px';t.style.top=Math.max(4,(r.top||200)-20)+'px';document.body.appendChild(t);setTimeout(()=>t.remove(),1000);if(navigator.vibrate)navigator.vibrate(ok?[40,40,40]:[200])}
+function msg(t,c){const e=document.getElementById('msg');e.style.animation='none';void e.offsetWidth;e.style.animation='';e.innerText=t||'';e.className=c||'';e.style.fontWeight=c?'bold':'';e.style.borderRadius='8px'}
+function busy(b){document.querySelectorAll('button').forEach(x=>{if(b){x.disabled=true;if(x===lastB&&!x.dataset.o){x.dataset.o=x.innerHTML;x.innerHTML='<span class="sp"></span>பதிவு செய்கிறது...'}}else{x.disabled=false;if(x.dataset.o){x.innerHTML=x.dataset.o;delete x.dataset.o}}})}
+async function call(o){msg('பதிவு செய்கிறது...');busy(true);try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({token},o))});const j=await r.json();busy(false);return j}catch(e){busy(false);msg('இணைப்பு பிழை. மீண்டும் முயலவும்.','er');fx(false);return{ok:false,neterr:1}}}
+async function load(){if(!token){loginUI();return}try{const j=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'state',token})})).json();if(j.ok){enter(j.state)}else{signedOut()}}catch(e){msg('இணைப்பு பிழை')}}
+function apply(j,okmsg){if(j.ok){S=j.state;render();msg(okmsg||'பதிவு செய்யப்பட்டது ✔','okm');fx(true)}else if(j.neterr){}else{fx(false);const m={rmpending:'இவருக்கு சரிபார்ப்பில் உள்ள கோரிக்கை உள்ளது. முதலில் அதை முடிவு செய்யுங்கள்.',alreadyremoved:'இவர் ஏற்கனவே நீக்கப்பட்டவர்.',removed:'நீக்கப்பட்ட உறுப்பினர்.',pprange:'முன்பணம் செலுத்த இந்த நாட்கள் இல்லை',pending:'ஏற்கனவே சரிபார்ப்பில் உள்ளது',done:'இந்த நாள் சேமிப்பு ஏற்கனவே சரிபார்க்கப்பட்டது',auth:'மீண்டும் உள்நுழையவும்',wrong:'கடவுச்சொல் அல்லது குறியீடு தவறு',server:'சேவையகப் பிழை. மீண்டும் முயலவும்',locked:'பல முறை தவறு. 10 நிமிடம் கழித்து முயலவும்',short:'குறைந்தது 6 எழுத்துகள்',bad:'தவறான மதிப்பு',nopen:'அபராதம் பாக்கி இல்லை',gone:'இந்த கோரிக்கை ஏற்கனவே முடிந்தது',range:'இந்த தேதி சேமிப்பு காலத்தில் இல்லை'};msg(m[j.error]||'பிழை: '+(j.error||''),'er');if(j.error=='auth'){signedOut()}}}
+function enter(st){V=null;S=st;role=st.role;me=st.me||'';render();loginUI()}
+function signedOut(){V=null;token='';sessionStorage.removeItem('4d-t');S=null;role='v';me='';document.getElementById('dash').innerHTML='';document.getElementById('act').innerHTML='';document.getElementById('adm').innerHTML='';document.getElementById('login').innerHTML='';loginUI()}
+function loginUI(){const e=document.getElementById('login');
+ if(S){e.innerHTML=`<div class="card"><b>${role=='a'?'நிர்வாகி (Kannan)':(role=='b'?(S.name||''):(memLabel(me)))}</b> <span style="float:right"><button class=w onclick="refresh()">புதுப்பி</button><button class=w onclick="logout()">வெளியேறு</button></span></div>`;return}
+ if(e.querySelector('#lw')){syncLoginLists();return}
+ e.innerHTML=`<div class="card"><b>உள்நுழைக</b><p>யார்? <select id="lw" onchange="lfUI()"><option value="m">உறுப்பினர்</option><option value="admin">நிர்வாகி (Kannan)</option><option value="b">வெளியாள் (கடன் வாங்கியவர்)</option></select></p><div id="lfields"></div></div>`+"<div class=\"card\"><b>முதல் முறையா?</b><p style=\"font-size:13px\">admin கொடுத்த ஒரு முறை குறியீட்டை உள்ளிட்டு, உங்கள் புதிய கடவுச்சொல்லை அமைக்கவும்.</p><p>யார்? <select id=\"cw\" onchange=\"cfUI()\"><option value=\"m\">உறுப்பினர்</option><option value=\"admin\">நிர்வாகி (Kannan)</option><option value=\"b\">வெளியாள்</option></select></p><div id=\"cfields\"></div></div>";lfUI();cfUI();}
+function memLabel(id){const m=((S&&S.members)||[]).filter(function(x){return String(x.id)==String(id)})[0];return m?m.name:memName(id)}
+function syncLoginLists(){['lm','cm'].forEach(function(id){const sel=document.getElementById(id);if(!sel)return;const cur=sel.value;sel.innerHTML=memOpts();if(Array.prototype.some.call(sel.options,function(o){return o.value===cur}))sel.value=cur})}
+function lfUI(){const s=document.getElementById('lw'),e=document.getElementById('lfields');if(!e)return;const r=s?s.value:'m';const pw='<p>கடவுச்சொல் <input id="lp1" type="password" autocomplete="current-password"></p><button onclick="doLogin()">உள்நுழை</button>';
+ if(r=='b')e.innerHTML='<p>கைபேசி எண் <input id="lp2" inputmode="numeric" autocomplete="username"></p>'+pw;
+ else if(r=='admin')e.innerHTML=pw;
+ else e.innerHTML='<p>பெயர் <select id="lm">'+memOpts()+'</select></p>'+pw;}
+function cfUI(){const s=document.getElementById('cw'),e=document.getElementById('cfields');if(!e)return;const r=s?s.value:'m';
+ const tail='<p>ஒரு முறை குறியீடு <input id="cc" inputmode="numeric" autocomplete="one-time-code"></p><p>புதிய கடவுச்சொல் (6+ எழுத்துகள்) <input id="cp" type="password" autocomplete="new-password"></p><button onclick="doClaim()">கடவுச்சொல் அமை</button>';
+ if(r=='b')e.innerHTML='<p>கைபேசி எண் <input id="cp2" inputmode="numeric"></p>'+tail;
+ else if(r=='admin')e.innerHTML=tail;
+ else e.innerHTML='<p>பெயர் <select id="cm">'+memOpts()+'</select></p>'+tail;}
+
+async function doLogin(){const r=document.getElementById('lw').value;let o;
+ if(r=='b')o={action:'loginB',phone:document.getElementById('lp2').value,password:document.getElementById('lp1').value};
+ else o={action:'login',who:(r=='admin'?'admin':document.getElementById('lm').value),password:document.getElementById('lp1').value};
+ const j=await call(o);if(j.ok){token=j.token;sessionStorage.setItem('4d-t',token);enter(j.state);msg('உள்நுழைந்தீர்கள் ✔','okm');fx(true)}else apply(j)}
+
+async function doClaim(){const r=document.getElementById('cw').value;let o;
+ if(r=='b')o={action:'claimB',phone:document.getElementById('cp2').value,code:document.getElementById('cc').value.trim(),password:document.getElementById('cp').value};
+ else o={action:'claim',who:(r=='admin'?'admin':document.getElementById('cm').value),code:document.getElementById('cc').value.trim(),password:document.getElementById('cp').value};
+ const j=await call(o);if(j.ok){token=j.token;sessionStorage.setItem('4d-t',token);enter(j.state);msg('கடவுச்சொல் அமைக்கப்பட்டது ✔','okm');fx(true)}else apply(j)}
+
+async function logout(){await call({action:'logout'});signedOut();msg('வெளியேறினீர்கள்')}
+async function refresh(){const j=await call({action:'state'});if(j.ok){S=j.state;render();msg('புதுப்பிக்கப்பட்டது ✔','okm')}else apply(j)}
+
+/* 18:00 reminder: when the IST clock passes 18:00 the screen re-checks by itself. */
+let dueTimer=null,dueDay=null,dueBusy=false;
+function istNow(){const p={};new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});return p}
+function dueRender(){const keep={};document.querySelectorAll('#dash input,#dash select,#act input,#act select').forEach(function(x){if(x.id)keep[x.id]=x.value});render();Object.keys(keep).forEach(function(k){const el=document.getElementById(k);if(el&&el.value!==keep[k])el.value=keep[k]})}
+function dueSync(){
+  if(dueBusy||!token||!S)return;
+  dueBusy=true;
+  fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'state',token:token})})
+   .then(function(r){return r.json()})
+   .then(function(j){
+     dueBusy=false;
+     if(j&&j.ok){
+       if(!j.state.dueShow){dueDay=null;return}
+       const a=JSON.stringify((S&&S.due)||[]),b=JSON.stringify(j.state.due||[]);
+       S=j.state;
+       if(a!==b)dueRender();
+     } else if(j&&j.error=='auth'){signedOut()}
+   })
+   .catch(function(){dueBusy=false;dueDay=null});
+}
+function dueTick(){
+  if(!token||!S)return;
+  const p=istNow(),key=p.year+p.month+p.day;
+  if((+p.hour)*60+(+p.minute)>=1080&&dueDay!==key){dueDay=key;dueSync()}
+}
+function duePlan(){
+  if(dueTimer)clearTimeout(dueTimer);
+  const p=istNow();
+  let s=18*3600-((+p.hour)*3600+(+p.minute)*60+(+p.second));
+  if(s<=0)s+=86400;
+  dueTimer=setTimeout(function(){dueTick();duePlan()},Math.min(s*1000+1500,1800000));
+}
+setInterval(dueTick,60000);
+duePlan();
+async function invite(m){const j=await call({action:'invite',member:m});if(j.ok){S=j.state;newCode={m:m,c:j.code};render();fx(true);msg('குறியீடு உருவாக்கப்பட்டது ✔','okm')}else apply(j)}
+function D(s){return new Date(s+'T00:00:00Z')}
+function addD(s,n){const t=D(s);t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)}
+function dd(s){return s.slice(8,10)+'-'+s.slice(5,7)}
+function dayAmt(d){const a=S.daily.slice().sort((x,y)=>String(x.month)<String(y.month)?-1:1).filter(r=>String(r.month)<=String(d).slice(0,7));return a.length?+a[a.length-1].amount:0}
+function nextMo(m){const y=+String(m).slice(0,4),x=+String(m).slice(5,7);return x===12?(y+1)+'-01':y+'-'+String(x+1).padStart(2,'0')}
+function moTxt(m){return String(m).slice(5,7)+'-'+String(m).slice(0,4)}
+function per(){const st=String(S.cfg.start).slice(0,10),t=S.today;const due=t<st?0:Math.round((D(t)-D(st))/864e5)+1;const daily=dayAmt(S.month+'-01'),nm=nextMo(S.month);return{st,due,daily,nm,next:dayAmt(nm+'-01'),pen:S.cfg.penalty!==undefined&&S.cfg.penalty!==''?+S.cfg.penalty:10}}
+function missN(id){const P=per();let n=0;for(let d=P.st;d<S.today;d=addD(d,1)){if(!S.pay.some(p=>String(p.member)==String(id)&&p.type=='save'&&p.day==d&&p.status!='no'&&ist(p.ts)<=d))n++}return n}
+function missAmt(id){const P=per();let n=0;for(let d=P.st;d<S.today;d=addD(d,1)){if(!S.pay.some(p=>String(p.member)==String(id)&&p.type=='save'&&p.day==d&&p.status!='no'&&ist(p.ts)<=d))n+=dayAmt(d)}return n}
+function ist(t){return new Date(new Date(t).getTime()+19800000).toISOString().slice(0,10)}
+function penBal(id){const P=per(),owed=missN(id)*P.pen,got=S.pay.filter(p=>String(p.member)==String(id)&&p.type=='pen'&&p.status=='ok').reduce((a,p)=>a+p.amount,0),pe=S.pay.some(p=>String(p.member)==String(id)&&p.type=='pen'&&p.status=='pending');return{owed,got,left:Math.max(0,owed-got),pe}}
+function calc(){if(S.view=='own')return S.group;let sv=0,rp=0,intr=0;
+  S.pay.filter(p=>p.status=='ok'&&!isB(p.member)).forEach(p=>{if(p.type=='save')sv+=p.amount;else if(p.type=='loan'){rp+=p.amount;intr+=p.interest}});
+  const given=S.loans.filter(l=>!isB(l.member)).reduce((a,l)=>a+ +l.principal,0),prin=rp-intr;return{sv,rp,intr,given,cash:sv+rp-given,out:given-prin}}
+function today1(id){const p=S.pay.filter(x=>String(x.member)==String(id)&&x.type=='save'&&x.day==S.today);if(p.some(x=>x.status=='ok'))return'ok';if(p.some(x=>x.status=='pending'))return'pe';return'no'}
+function termsFor(a){const T=S.terms||[{upto:4999,days:30,n:30,rate:10},{upto:null,days:100,n:100,rate:15}];const x=Math.round(+a);for(let i=0;i<T.length;i++){const t=T[i];if(t.upto===null||t.upto===undefined||x<=t.upto)return t}return T[T.length-1]}
+function planFor(a,days,rate){const p=Math.round(+a),t=termsFor(p),n=Math.max(1,Math.round(+days||t.n)),r=(rate===undefined||rate===null||rate==='')?t.rate:+rate;const it=Math.round(p*r/100),tot=p+it,base=Math.floor(tot/n);return{amount:p,days:n,n:n,rate:r,interest:it,total:tot,daily:base,last:tot-base*(n-1)}}
+function sched(l){const p=+l.principal,n=Math.max(1,Math.round(+l.n||10)),r=+l.rate;const it=Math.round(p*r/100),tot=p+it,base=Math.floor(tot/n),itBase=Math.round(it/n*100)/100,a=[];for(let i=1;i<=n;i++){const t=(i<n)?base:(tot-base*(n-1));const ii=(i<n)?itBase:Math.round((it-itBase*(n-1))*100)/100;a.push({i:i,pr:Math.round((t-ii)*100)/100,it:ii,tot:t})}return a}
+function loanDate(l){return istDate(+l.id)}
+function instDate(l,i){return addD(loanDate(l),Math.round(+i))}
+function lastDate(l){return addD(loanDate(l),Math.max(1,Math.round(+l.n||10)))}
+function fmtD(s){return dd(s)+'-'+String(s).slice(0,4)}
+function creditMatch(ts,l){const t=new Date(ts).getTime();return Math.abs(t-(+l.id))<2000}
+function creditsOf(l){return (S.pay||[]).filter(function(p){return p.type=='save'&&String(p.member)==String(l.member)&&creditMatch(p.ts,l)}).sort(function(a,b){return a.day<b.day?-1:1})}
+function creditLoan(row){return ((S&&S.loans)||[]).filter(function(l){return String(l.member)==String(row.member)&&creditMatch(row.ts,l)})[0]}
+function nextInst(l){const k=S.pay.filter(p=>String(p.loanId)==String(l.id)&&p.type=='loan'&&p.status!='no').length;return sched(l)[k]}
+
+function dueLine(d){const c=+d.count||1,first=String(d.due||''),today=String(S.today||'');const from=first&&first!==today?' ('+(c>1?c+' தவணைகள், ':'')+dd(first)+' முதல்)':'';const amt=R(d.amount);
+ if(d.state=='pending'){if(c>1)return amt+' இன்னும் வரவில்லை'+from+' · '+R(d.pamt||d.amount)+' சரிபார்ப்பில் உள்ளது';return (first===today?'இன்று வரவேண்டிய கடன் தொகை ':'')+amt+' சரிபார்ப்பில் உள்ளது - அட்மின் உறுதி செய்யவில்லை'+from}
+ return (first===today&&c===1?'இன்று வரவேண்டிய கடன் தொகை ':'')+amt+' இன்னும் வரவில்லை'+from}
+const nm=id=>{const m=(S.members||[]).find(x=>String(x.id)==String(id));if(m)return m.name;const b=(S.borrowers||[]).find(x=>String(x.id)==String(id));return b?b.name:String(id)};
+var V=null;
+function canSee(id){return S.view!='own'||role=='a'||String(id)==String(S.me)}
+function nameLink(m){return canSee(m.id)?`<a href="#" class="nl" onclick="openM(${m.id});return false">${m.name} ›</a>`:m.name}
+function openM(id){V=id;render();window.scrollTo(0,0)}
+function backM(){V=null;render();window.scrollTo(0,0)}
+function detail(m,card){const id=String(m.id),P=per();
+ let x=`<div class="card"><button class=w onclick="backM()">← பின்செல்</button> <b style="font-size:18px;margin-left:8px">${m.name}</b></div>`+card;
+ const sv=S.pay.filter(p=>String(p.member)==id&&p.type=='save'&&p.status!='no');const rows=[];
+ const from=Math.max(0,P.due-31);for(let i=from;i<P.due;i++){const d=addD(P.st,i);const ps=sv.filter(p=>p.day==d);const ok=ps.find(p=>p.status=='ok'),pe=ps.find(p=>p.status=='pending');
+  let st,col='';if(ok){st=creditLoan(ok)?'✔ குழு முடிவு: கடனாக மாற்றப்பட்டது':'✔ செலுத்தினார்'+(ist(ok.ts)>d?' (தாமதம்)':'');col='ok'}else if(pe){st='⏳ சரிபார்ப்பில்'+(ist(pe.ts)>d?' (தாமதம்)':'');col='pe'}else if(d>=S.today){st='இன்று – இன்னும் இல்லை'}else{st='✘ தவறியது (அபராதம் '+R(P.pen)+')';col='bad'}
+  rows.push(`<tr><td>${dd(d)}</td><td>${R(dayAmt(d))}</td><td class="${col}">${st}</td></tr>`)}
+ x+=`<div class="card"><b>சேமிப்பு வரலாறு</b>`+(rows.length?`<table><tr><th>நாள்</th><th>தொகை</th><th>நிலை</th></tr>`+rows.reverse().join('')+'</table>':'<p>சேமிப்பு இன்னும் தொடங்கவில்லை</p>')+(P.due>31?'<p style="font-size:12px">கடைசி 31 நாள் மட்டும் காட்டப்படுகிறது</p>':'')+'</div>';
+ const ls=S.loans.filter(l=>String(l.member)==id);
+ x+=`<div class="card"><b>கடன்கள்</b>`+(ls.length?ls.map(l=>{const sc=sched(l);const lp=S.pay.filter(p=>String(p.loanId)==String(l.id)&&p.type=='loan'&&p.status!='no').sort((a,b)=>a.id-b.id);const cr=creditsOf(l);
+  return `<p>${R(l.principal)} · ${l.n} தவணை · வட்டி ${l.rate}% · மொத்தம் ${R(loanTot(l))}<br><span style="font-size:13px">கடன் கொடுத்த நாள் <b>${fmtD(loanDate(l))}</b> · முதல் தவணை <b>${fmtD(instDate(l,1))}</b> · கடைசி தவணை <b>${fmtD(lastDate(l))}</b></span>`+(cr.length?`<br><span style="font-size:13px;color:#7a4b00">இந்தக் கடன் ${cr.length} நாள் சேமிப்பில் (${fmtD(cr[0].day)} – ${fmtD(cr[cr.length-1].day)}, ${R(cr.reduce((a,p)=>a+p.amount,0))}) இருந்து மாற்றப்பட்டது</span>`:'')+`</p><table><tr><th>#</th><th>தேதி</th><th>தொகை</th><th>நிலை</th></tr>`+sc.map((q,k)=>{const p=lp[k];return `<tr><td>${q.i}</td><td>${fmtD(instDate(l,q.i))}</td><td>${R(q.tot)}</td><td class="${p?(p.status=='ok'?'ok':'pe'):''}">${p?(p.status=='ok'?'✔ செலுத்தினார்':'⏳ சரிபார்ப்பில்'):'பாக்கி'}</td></tr>`}).join('')+'</table>'}).join(''):'<p>கடன் எதுவும் இல்லை</p>')+'</div>';
+ const rq=(S.reqs||[]).filter(q=>String(q.member)==id).sort((a,b)=>b.id-a.id);
+ if(rq.length)x+=`<div class="card"><b>கடன் கோரிக்கைகள்</b>`+rq.map(q=>`<p>${R(q.amount)}${q.reason?`<br><span style="font-size:13px">காரணம்: ${esc(q.reason)}</span>`:''}<br><span style="font-size:12px;color:#666">கேட்ட நேரம்: ${dt(q.at)}</span><br>${q.status=='pending'?'<b class=pe>⏳ காத்திருக்கிறது</b>':q.status=='ok'?'<b class=ok>✔ கடன் பதிவானது</b>':'<b style="color:#b3261e">✘ நிராகரிக்கப்பட்டது</b>'}</p>`).join('')+'</div>';
+ const pp=S.pay.filter(p=>String(p.member)==id&&p.type=='pen'&&p.status!='no');
+ x+=`<div class="card"><b>அபராதம் செலுத்தியவை</b>`+(pp.length?pp.map(p=>`<p>${R(p.amount)} – ${p.status=='ok'?'<b class=ok>✔ சரிபார்க்கப்பட்டது</b>':'<b class=pe>⏳ சரிபார்ப்பில்</b>'}</p>`).join(''):'<p>எதுவும் இல்லை</p>')+'</div>';
+ x+=`<div class="card"><button class=w onclick="backM()">← பின்செல்</button></div>`;return x}
+function loanTot(l){return sched(l).reduce((a,x)=>a+x.tot,0)}
+function loanInt(l){return sched(l).reduce((a,x)=>a+x.it,0)}
+function bUpi(am){return '<div class="upibox"><div style="font-size:13px;color:#555">Kannan-க்கு செலுத்த வேண்டியது</div>'
+ +'<a id="qrA" href="'+upiUrl(am)+'"><img id="qrI" src="'+QRIMG+'" width="176" height="176" alt="UPI QR '+UPIPA+'"></a>'
+ +'<div style="font-size:15px;margin-top:6px">UPI ஐடி: <a id="upiA" class="nl" href="'+upiUrl(am)+'">'+UPIPA+'</a></div>'
+ +'<div style="margin-top:6px;font-size:15px">தொகை: <b>'+R(am)+'</b></div>'
+ +'<div style="font-size:13px;margin-top:6px;color:#555">QR-ஐ ஸ்கேன் செய்யவும் அல்லது UPI ஐடியை அழுத்தவும். GPay / PhonePe / Paytm திறக்கும்.</div>'
+ +'<div class="warn">இது தானாக பணம் அனுப்பாது. தொகையை உங்கள் UPI செயலியில் உறுதி செய்த பிறகே பணம் செல்லும். பணம் செலுத்திய பிறகு மட்டும் கீழே உள்ள பொத்தானை அழுத்தவும்; admin சரிபார்த்த பிறகே கணக்கில் ஏறும்.</div></div>'}
+function bRender(){const L=S.loans||[],py=S.pay||[];let h='';
+ h+=`<div class="card"><b>${esc(S.name||'')}</b> <span style="float:right">இன்று ${dd(S.today)}</span></div>`;
+ if(!L.length)h+=`<div class="card"><p>admin இன்னும் உங்கள் கடனை பதிவு செய்யவில்லை.</p></div>`;
+ L.forEach(l=>{const s=sched(l),tot=loanTot(l),it=loanInt(l);
+  const mine=py.filter(p=>String(p.loanId)==String(l.id)&&p.type=='loan');
+  const paid=mine.filter(p=>p.status=='ok').reduce((a,p)=>a+p.amount,0),pend=mine.filter(p=>p.status=='pending').reduce((a,p)=>a+p.amount,0);
+  const k=mine.filter(p=>p.status!='no').length,nx=s[k];
+  h+=`<div class="card"><b>உங்கள் கடன்</b><div class="g" style="margin-top:8px">`
+   +`<div class="k">கடன் தொகை<b>${R(l.principal)}</b></div><div class="k">வட்டி<b>${R(it)}</b></div>`
+   +`<div class="k">மொத்தம்<b>${R(tot)}</b></div><div class="k">செலுத்தியது<b>${R(paid)}</b></div>`
+   +`<div class="k" style="grid-column:1/3">மீதி<b>${R(Math.max(0,tot-paid))}</b>${pend?`<span style="font-size:12px">சரிபார்ப்பில் ${R(pend)} ⏳</span>`:''}</div>`
+   +`<div class="k" style="grid-column:1/3">தவணை<b>${k} / ${l.n}</b>${nx?`<span style="font-size:12px">அடுத்த தவணை ${R(nx.tot)} – ${fmtD(instDate(l,nx.i))}</span>`:'<span style="font-size:12px">எல்லா தவணையும் முடிந்தது ✔</span>'}</div><div class="k" style="grid-column:1/3">தேதி<b>${fmtD(loanDate(l))} → ${fmtD(lastDate(l))}</b><span style="font-size:12px">முதல் தவணை ${fmtD(instDate(l,1))}</span></div></div></div>`;});
+ const nxL=L.map(l=>{const s=sched(l),k=py.filter(p=>String(p.loanId)==String(l.id)&&p.type=='loan'&&p.status!='no').length;return s[k]?{l:l,tot:s[k].tot}:null}).filter(Boolean)[0];
+ if(nxL)h+=`<div class="card"><b>நான் செலுத்தினேன்</b>`+bUpi(nxL.tot)+`<p>QR/UPI-ல் Kannan-க்கு செலுத்திய பிறகு மட்டும் அழுத்தவும்.</p><button onclick="paid('loan',${nxL.l.id})">தவணை ${R(nxL.tot)} செலுத்தினேன்</button><button class=w onclick="ppUI('loan',${nxL.l.id})">முன்பணம்</button><div id="pp"></div></div>`;
+ {const pnd=py.filter(p=>p.status=='pending'&&p.day&&p.day>S.today);if(pnd.length){const tt=pnd.reduce((a,p)=>a+p.amount,0);h+=`<div class="card"><p style="font-size:13px">முன்பணம் சரிபார்ப்பில் உள்ளது: ${pnd.length} · ${R(tt)}</p><button class=r onclick="ppCancel()">ரத்து செய்</button></div>`}}
+ {const dps=py.filter(p=>p.type=='dep');const dOk=dps.filter(p=>p.status=='ok').reduce((a,p)=>a+p.amount,0);const dPe=dps.filter(p=>p.status=='pending').reduce((a,p)=>a+p.amount,0);
+  h+=`<div class="card"><b>என் வைப்பு</b><p style="font-size:13px">வட்டி இல்லை. தினசரி கட்டணம் இல்லை. எப்போது வேண்டுமானாலும், எவ்வளவு வேண்டுமானாலும் வைக்கலாம்.</p><div class="g" style="margin-top:8px"><div class="k">மொத்த வைப்பு<b>${R(dOk)}</b></div><div class="k">சரிபார்ப்பில்<b>${R(dPe)}</b></div></div><p>தொகை <input id="dpa" type="number" style="width:110px"> <button onclick="depGo()">வைப்பு பதிவு</button></p><p style="font-size:12px;color:#666">admin சரிபார்த்த பிறகே கணக்கில் சேரும்.</p>`+(dps.length?'<table><tr><th>நாள்</th><th>தொகை</th><th>நிலை</th></tr>'+dps.slice().sort((a,b)=>b.id-a.id).map(p=>`<tr><td>${dt(p.at)}</td><td>${R(p.amount)}</td><td>${p.status=='ok'?'<b class=ok>✔ உறுதி</b>':p.status=='pending'?'<b class=pe>⏳ சரிபார்ப்பில்</b>':'<b style="color:#b3261e">✘ நிராகரிப்பு</b>'}</td></tr>`).join('')+'</table>':'')+'</div>';}
+ const hist=py.filter(p=>p.type=='loan').slice().sort((a,b)=>b.id-a.id);
+ h+=`<div class="card"><b>நீங்கள் செலுத்தியவை</b>`+(hist.length?`<table><tr><th>நாள்</th><th>தொகை</th><th>நிலை</th></tr>`+hist.map(p=>`<tr><td>${dt(p.at)}</td><td>${R(p.amount)}</td><td>${p.status=='ok'?'<b class=ok>✔ உறுதி</b>':p.status=='pending'?'<b class=pe>⏳ சரிபார்ப்பில்</b>':'<b style="color:#b3261e">✘ நிராகரிப்பு</b>'}</td></tr>`).join('')+'</table>':'<p>இன்னும் எதுவும் இல்லை</p>')+'</div>';
+ document.getElementById('dash').innerHTML=h;document.getElementById('act').innerHTML='';document.getElementById('adm').innerHTML='';}
+function bRows(){const bs=S.borrowers||[];return bs.map(b=>{const id=String(b.id);
+ const ls=((S.admin?S.loans:S.bloans)||[]).filter(l=>String(l.member)===id);
+ const ps=((S.admin?S.pay:S.bpay)||[]).filter(p=>String(p.member)===id&&p.type=='loan');
+ const gg=ls.reduce((a,l)=>a+ +l.principal,0),ii=ls.reduce((a,l)=>a+loanInt(l),0);
+ const rp=ps.filter(p=>p.status=='ok').reduce((a,p)=>a+p.amount,0),pd=ps.filter(p=>p.status=='pending').reduce((a,p)=>a+p.amount,0);
+ return {b:b,gg:gg,ii:ii,rp:rp,pd:pd,left:Math.max(0,gg+ii-rp),n:ls.length};});}
+function bTable(withPhone){const rows=bRows();if(!rows.length)return '';
+ return '<table><tr><th>பெயர்</th><th>கடன்</th><th>வட்டி</th><th>செலுத்தியது</th><th>மீதி</th></tr>'+rows.map(r=>`<tr><td>${esc(r.b.name)}${withPhone&&r.b.phone?`<br><span style="font-size:12px;color:#666">${esc(r.b.phone)}</span>`:''}</td><td>${R(r.gg)}</td><td>${R(r.ii)}</td><td>${R(r.rp)}${r.pd?`<br><span style="font-size:12px">சரிபார்ப்பில் ${R(r.pd)} ⏳</span>`:''}</td><td>${R(r.left)}</td></tr>`).join('')+'</table>'}
+function bView(){if(!(S.borrowers||[]).length)return '';
+ return `<div class="card"><b>வெளியாட்கள் (கடன்)</b><p style="font-size:13px">குழு உறுப்பினர் இல்லாதவர்களுக்கு கொடுத்த கடன். அவர்களுக்கு அவர்கள் கடன் மட்டும் தெரியும்; குழு சேமிப்போ மற்ற விவரங்களோ தெரியாது.</p>`+bTable(false)+`</div>`}
+function admBorrowers(){const bs=S.borrowers||[];if(!S.admin)return '';
+ let o=`<div class="card"><b>வெளியாட்கள் (கடன்)</b><p style="font-size:13px">குழு உறுப்பினர் இல்லாதவர்களுக்கு கொடுக்கும் கடன். அவர்கள் குழு விவரங்களையோ சேமிப்பையோ பார்க்க முடியாது; அவர்களுக்கு அவர்கள் கடன் மட்டும் தெரியும்.</p>`;
+ if(bs.length)o+=bTable(true);
+ o+=`<p>புதிய வெளியாள் <input id="bn" maxlength="40" placeholder="பெயர்"> <input id="bp" inputmode="numeric" placeholder="கைபேசி எண்" style="width:130px"> <button onclick="addB()">சேர்</button></p>`;
+ if(bs.length){o+=`<p style="font-size:13px">உள்நுழைவு குறியீடு: `+bs.map(b=>`<button class=w onclick="invite('${b.id}')">${esc(b.name)}</button>`).join(' ')+`</p>`;if(newCode&&bs.some(b=>String(b.id)==String(newCode.m)))o+=`<p style="font-size:13px">குறியீடு: <b style="font-size:20px;letter-spacing:2px">${newCode.c}</b> · 24 மணி நேரம் மட்டும். அவரிடம் தனியாகக் கொடுங்கள்.</p>`;
+  o+=`<p style="font-size:13px">கடன் கொடு: <select id="bl">`+bs.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')+`</select> தொகை <input id="ba" type="number" style="width:90px"> தவணை <input id="bt" type="number" value="10" style="width:55px"> வட்டி% <input id="br" type="number" value="10" style="width:55px"> <button onclick="addLoanB()">கடன் பதிவு</button></p>`;}
+ o+=`</div>`;return o}
+async function addB(){const j=await call({action:'addBorrower',name:document.getElementById('bn').value,phone:document.getElementById('bp').value});apply(j,'வெளியாள் சேர்க்கப்பட்டது ✔')}
+async function addLoanB(){const j=await call({action:'addLoan',member:document.getElementById('bl').value,principal:document.getElementById('ba').value,n:document.getElementById('bt').value,rate:document.getElementById('br').value});apply(j,'கடன் பதிவு செய்யப்பட்டது ✔')}
+function admLoansCard(){const L=(S.loans||[]);let o='<div class="card"><b>கடன்கள் – தேதி வாரியாக</b>';if(!L.length)return o+'<p>கடன் எதுவும் இல்லை</p></div>';o+='<p style="font-size:13px">ஒவ்வொரு கடனின் தொடக்க நாள், முதல் தவணை, கடைசி தவணை.</p>';o+=L.map(function(l){const sc=sched(l);const ok=S.pay.filter(p=>String(p.loanId)==String(l.id)&&p.type=='loan'&&p.status=='ok').length;const pe=S.pay.filter(p=>String(p.loanId)==String(l.id)&&p.type=='loan'&&p.status=='pending').length;const k=ok+pe;const nx=sc[k];return '<p><b>'+nm(l.member)+'</b> – '+R(l.principal)+' · '+l.n+' தவணை · வட்டி '+l.rate+'% · மொத்தம் '+R(loanTot(l))+'<br><span style="font-size:13px">கடன் நாள் <b>'+fmtD(loanDate(l))+'</b> · முதல் தவணை <b>'+fmtD(instDate(l,1))+'</b> · கடைசி <b>'+fmtD(lastDate(l))+'</b></span><br><span style="font-size:13px">'+k+'/'+l.n+' தவணை முடிந்தது'+(nx?' · அடுத்தது <b>'+fmtD(instDate(l,nx.i))+' – '+R(nx.tot)+'</b>':' · எல்லாம் முடிந்தது ✔')+'</span></p>'}).join('');return o+'</div>'}
+function remDays(due){return Math.round((D(due)-D(S.today))/864e5)}
+function render(){if(!S)return;if(S.removedSelf){const r=(S.removed||[]).filter(x=>String(x.id)==String(me))[0]||{};document.getElementById('dash').innerHTML='<div class="card"><b>நீக்கப்பட்டீர்கள்</b><p>நீங்கள் குழுவிலிருந்து நீக்கப்பட்டீர்கள்'+(r.at?' ('+dd(r.at)+')':'')+'. '+((r.settle||0)>=0?'குழு உங்களுக்குத் தர வேண்டியது '+R(r.settle||0):'நீங்கள் குழுவுக்குத் தர வேண்டியது '+R(-(r.settle||0)))+'.</p><p style="font-size:13px">இப்போது எதையும் பதிவு செய்ய முடியாது. admin-ஐ தொடர்பு கொள்ளுங்கள்.</p></div>';document.getElementById('act').innerHTML='';document.getElementById('adm').innerHTML='';return}if(role=='b')return bRender();const c=calc(),P=per();let h='';
+
+ if((S.due||[]).length)h+=`<div class="card" style="background:#fff4e5;border:1px solid #f0b45c"><b>கடன் நினைவூட்டல்</b>`+S.due.map(d=>`<p style="margin:6px 0">${nm(d.member)} – `+dueLine(d)+`</p>`).join('')+`</div>`;
+ h+=`<div class="card"><b>சுருக்கம் (சரிபார்த்தவை மட்டும்)</b><div class="g" style="margin-top:8px"><div class="k">கையிருப்பு பணம்<b>${R(c.cash)}</b></div><div class="k">மொத்த சேமிப்பு<b>${R(c.sv)}</b></div><div class="k">கடனாக வெளியே<b>${R(c.out)}</b></div><div class="k">வட்டி லாபம்<b>${R(c.intr)}</b></div></div></div>`;
+ if(S.dep&&(S.dep.total||S.dep.pending))h+=`<div class="card"><b>வெளியாள் வைப்பு (தனி)</b><p style="font-size:13px">கையிருப்பில் சேரவில்லை; கடனாகக் கொடுக்க முடியாது.</p><div class="g" style="margin-top:8px"><div class="k">மொத்த வைப்பு<b>${R(S.dep.total)}</b></div><div class="k">சரிபார்ப்பில்<b>${R(S.dep.pending)}</b></div></div></div>`;
+   h+=`<div class="card"><b class="tp">இன்று (${dd(S.today)}) – ஒவ்வொருவரும் ${R(P.daily)}</b>`+(S.today<P.st?`<p>சேமிப்பு ${dd(P.st)} அன்று தொடங்கும்.</p>`:'')+`<table><tr><th>பெயர்</th><th>இன்றைய நிலை</th></tr>`+S.members.map(m=>{const t=today1(m.id);return`<tr><td>${nameLink(m)}</td><td>${t=='ok'?'<b class=ok>✔ செலுத்தினார்</b>':t=='pe'?'<b class=pe>⏳ சரிபார்ப்பில்</b>':'<b style="color:#b3261e">✘ செலுத்தவில்லை</b>'}</td></tr>`}).join('')+`</table><p style="font-size:13px">காலம்: ${dd(P.st)} முதல் தொடர்ச்சியாக (${P.due} நாள்). இன்று ஒவ்வொருவரும் ${R(P.daily)}. தவறிய நாளுக்கு அபராதம் ${R(P.pen)}; தாமதமாக செலுத்தினாலும் நீங்காது.</p></div>`;
+{const rq=(S.reqs||[]).slice().sort((x,y)=>(x.status=='pending'?0:1)-(y.status=='pending'?0:1)||y.id-x.id).slice(0,12);
+ h+=`<div class="card"><b>கடன் கோரிக்கைகள்</b><p style="font-size:13px">கோரிக்கையை எல்லோரும் பார்க்கலாம். ஓகே செய்வது admin மட்டும்.</p>`+(rq.length?rq.map(reqLine).join(''):'<p>கோரிக்கை எதுவும் இல்லை</p>')+'</div>';}
+
+ if(role=='m')h+=bView();
+ const memberCard=m=>{const id=String(m.id);const ok=S.pay.filter(p=>p.status=='ok'&&String(p.member)==id);
+  const sav=ok.filter(p=>p.type=='save').reduce((a,p)=>a+p.amount,0),rep=ok.filter(p=>p.type=='loan').reduce((a,p)=>a+p.amount,0);
+  const ls=S.loans.filter(l=>String(l.member)==id),taken=ls.reduce((a,l)=>a+ +l.principal,0),due=ls.reduce((a,l)=>a+sched(l).reduce((x,s)=>x+s.tot,0),0);
+  const days=ok.filter(p=>p.type=='save'&&p.day>=P.st&&p.day<=S.today).length,dueAmt=missAmt(id);const PB=penBal(id),miss=missN(id),pen=PB.owed;
+   return `<div class="card"><b>${m.name}</b> <span style="float:right">இன்று: ${{ok:'<b class=ok>✔</b>',pe:'<b class=pe>⏳</b>',no:'<b style="color:#b3261e">✘</b>'}[today1(id)]}</span><div class="g" style="margin-top:8px"><div class="k">நாட்கள் செலுத்தியது<b>${days} / ${P.due}</b><span style="font-size:12px">(இதுவரை ${P.due} நாள்)</span></div><div class="k">சேமிப்பு செலுத்தியது<b>${R(sav)}</b><span style="font-size:12px">தவறிய நாள் பாக்கி ${R(dueAmt)}</span></div><div class="k">கடன் வாங்கியது<b>${R(taken)}</b></div><div class="k">கடன் திருப்பிச் செலுத்தியது<b>${R(rep)}</b></div><div class="k" style="grid-column:1/3;${PB.left?'background:#fde0de':''}">அபராதம் (தவறிய நாட்கள் ${miss} x ${R(P.pen)})<b>${R(pen)}</b><span style="font-size:12px">செலுத்தியது ${R(PB.got)} · பாக்கி ${R(PB.left)}${PB.pe?' · சரிபார்ப்பில் ⏳':''}<br>தனியாக; சேமிப்பு தொகையில் சேராது</span></div><div class="k" style="grid-column:1/3">இன்னும் செலுத்த வேண்டிய கடன்<b>${R(Math.max(0,due-rep))}</b><span style="font-size:12px">அசல் + வட்டி</span></div></div></div>`};
+ if(V!==null){const m=S.members.find(x=>String(x.id)==String(V));h=m?detail(m,memberCard(m)):''}
+ document.getElementById('dash').innerHTML=h;
+ let a='';
+ if(role=='m'){a='<div class="card"><b>நான் செலுத்தினேன்</b>';if(!me)a+='<p>முதலில் உங்கள் பெயரைத் தேர்வு செய்க.</p>';else{a+=upiCard(P);a+=(S.today<P.st)?'<p>சேமிப்பு '+dd(P.st)+' அன்று தொடங்கும். அன்றிலிருந்து இங்கே செலுத்தலாம்.</p>':'<p>QR/UPI-ல் Kannan-க்கு செலுத்திய பிறகு மட்டும் அழுத்தவும்.</p>நாள்: <input type="date" id="pd"><br><button onclick="paid(\'save\')">இந்த நாள் '+R(P.daily)+' செலுத்தினேன்</button>';
+  a+='<button class=w onclick="ppUI(\'save\')">முன்பணம்</button><div id="pp"></div>';
+  {const q=penBal(me);if(q.left>0&&!q.pe)a+=`<button onclick="paid('pen')">அபராதம் ${R(q.left)} செலுத்தினேன்</button>`;else if(q.pe)a+='<p>அபராதம் சரிபார்ப்பில் உள்ளது ⏳</p>'}
+  S.loans.filter(l=>String(l.member)==String(me)).forEach(l=>{const n=nextInst(l);if(n)a+=`<button onclick="paid('loan',${l.id})">தவணை ${R(n.tot)} (${fmtD(instDate(l,n.i))}) செலுத்தினேன்</button><button class=w onclick="ppUI('loan',${l.id})">முன்பணம்</button>`})
+  {const pnd=S.pay.filter(p=>String(p.member)==String(me)&&p.status=='pending'&&p.day&&p.day>S.today);if(pnd.length){const tt=pnd.reduce((x,p)=>x+p.amount,0);a+=`<p style="font-size:13px">முன்பணம் சரிபார்ப்பில் உள்ளது: ${pnd.length} · ${R(tt)}</p><button class=r onclick="ppCancel()">ரத்து செய்</button>`}}
+  {const my=(S.reqs||[]).filter(q=>String(q.member)==String(me)&&(q.status=='pending'||q.status=='objected'))[0];
+   a+='<hr><b>கடன் கேட்க</b>';
+   if(my){const pl=my.plan||planFor(my.amount,my.days,my.rate);a+=`<p>உங்கள் கோரிக்கை ${R(my.amount)} – ${pl.days} நாள் · ${pl.n} தவணை · வட்டி ${R(pl.interest)} · மொத்தம் ${R(pl.total)} · தினசாலை ${R(pl.daily)}</p>`+(my.status=='objected'?`<p style="color:#b3261e"><b>⚠ எதிர்ப்பு: ${byNames(my.by)}</b><br>நிர்வாகி முடிவு செய்வார்.</p>`:'<p>admin பணம் கொடுத்து உறுதி செய்ய காத்திருக்கிறது ⏳</p>')+`<button class=r onclick="cancelReq(${my.id})">கோரிக்கையை ரத்து செய்</button>`}
+   else a+=`<p style="font-size:13px">தொகையை உள்ளிடுங்கள் – கணக்கு உடனே காட்டப்படும். எல்லோரும் பார்த்து யாரும் எதிர்க்கவில்லை என்றால் admin பணம் கொடுத்து உறுதி செய்வார்.</p>தொகை (₹100 – ₹10,000) <input id="rq" type="number" min="100" max="10000" step="1" oninput="rqCalc()"><div id="rqPrev"></div>ஏன் தேவை (விருப்பம்) <input id="rqr" maxlength="60" style="width:100%"><button onclick="reqLoan()">கடன் கேட்கிறேன்</button>`;}
+  }a+='</div>'}
+ if(V!==null)a='';document.getElementById('act').innerHTML=a;if(document.getElementById('rq'))rqCalc();{const pd=document.getElementById('pd');if(pd){pd.min=P.st;pd.max=S.today;pd.value=pd.max}}
+ let d='';
+ if(role=='a'){const pe=S.pay.filter(p=>p.status=='pending');
+  const rqs=(S.reqs||[]).filter(q=>q.status=='pending'||q.status=='objected');
+  d=`<div class="card"><b>கடன் கோரிக்கைகள் (${rqs.length})</b><p style="font-size:13px">பணம் கொடுத்த பிறகு மட்டும் உறுதி அழுத்தவும். தவணை எண்ணிக்கையும் வட்டியும் கோரிக்கையின் தொகைக்கு ஏற்ப தானாக வரும். எதிர்ப்பு வந்தால் நீங்கள் மட்டுமே முடிவு செய்யலாம்.</p>`+rqs.map(q=>{const pl=q.plan||planFor(q.amount,q.days,q.rate);return `<p>${nm(q.member)} – ${R(q.amount)} கேட்கிறார்${q.reason?`<br><span style="font-size:13px">காரணம்: ${esc(q.reason)}</span>`:''}<br><span style="font-size:13px">${pl.days} நாள் · ${pl.n} தவணை · வட்டி ${R(pl.interest)} · மொத்தம் ${R(pl.total)} · தினசாலை ${R(pl.daily)}${pl.last!=pl.daily?' (கடைசி '+R(pl.last)+')':''}</span>${q.status=='objected'?`<br><b style="color:#b3261e">⚠ எதிர்ப்பு: ${byNames(q.by)} – கலந்துரையாடல்</b>`:''}<br><span style="font-size:12px;color:#666">கேட்ட நேரம்: ${dt(q.at)}</span><br><button onclick="adm('approveLoan',{id:${q.id}})">பணம் கொடுத்தேன் – உறுதி</button><button class=r onclick="adm('rejectLoan',{id:${q.id}})">நிராகரி</button></p>`}).join('')+'</div>'+
+  `<div class="card"><b>சரிபார்க்க வேண்டியவை (${pe.length})</b>`+(pe.length?'<p><button onclick="bcPreview()">எல்லாவற்றையும் உறுதி செய்</button></p><div id="bc"></div>':'')+pe.map(p=>`<p>${nm(p.member)} – ${p.type=='save'?'சேமிப்பு '+dd(p.day||S.today):p.type=='dep'?'வைப்பு':p.type=='pen'?'அபராதம்':'தவணை'} ${R(p.amount)}<br><button onclick="adm('confirm',{id:${p.id}})">உறுதி</button><button class=r onclick="adm('reject',{id:${p.id}})">நிராகரி</button></p>`).join('')+'</div>'+
+  `<div class="card"><b>கடன் கொடு</b><select id="lm">${S.members.map(m=>`<option value=${m.id}>${m.name}</option>`).join('')}</select><br>தொகை <input id="lp" type="number"><br>தவணை எண்ணிக்கை <input id="ln" type="number" value=10><br>வட்டி % <input id="lr" type="number" value=${S.cfg.rate}><button onclick="adm('addLoan',{member:lm.value,principal:lp.value,n:ln.value,rate:lr.value})">கடன் பதிவு</button></div>`+
+  admLoansCard()+
+  `${admBorrowers()}<div class="card"><b>தினசரி சேமிப்பு தொகை</b><p style="font-size:13px">இப்போது இந்த மாதம் ${moTxt(S.month)}: ${R(P.daily)}<br>அடுத்த மாதம் ${moTxt(P.nm)}: ${R(P.next)}</p><p>இந்த மாதம் <input id="sa" type="number" style="width:90px" value="${P.daily}"><button onclick="adm('setSaving',{amount:sa.value,month:'${S.month}'})">சேமி</button></p><p>அடுத்த மாதம் <input id="sn" type="number" style="width:90px" value="${P.next}"><button onclick="adm('setSaving',{amount:sn.value,month:'${P.nm}'})">சேமி</button></p><p style="font-size:13px">மாத இறுதியில் குழு கூடி முடிவு செய்த பிறகு அடுத்த மாதத் தொகையை அமைக்கவும். மாதம் முடிந்ததும் அது தானாக அந்த மாதத் தொகையாகும்.</p></div>`+
+   `<div class="card"><b>வட்டி முறை</b><p style="font-size:13px">இப்போது: ${(S.cfg.mode||'flat')=='flat'?'மொத்த வட்டி (கடன் தொகையின் %, தவணைகளில் பிரித்து)':'மீதமுள்ள தொகைக்கு'}<br><button class=w onclick="adm('setCfg',{key:'mode',value:'${(S.cfg.mode||'flat')=='flat'?'reducing':'flat'}'})">முறை மாற்று</button></p></div><div class="card"><b>உறுப்பினர் அணுகல் (ஒரு முறை குறியீடு)</b><p style="font-size:13px">குறியீட்டை அவரிடம் தனியாகக் கொடுங்கள். 24 மணி நேரம் செல்லும். மீண்டும் உருவாக்கினால் பழைய கடவுச்சொல் நீங்கும்.</p>`+S.members.map(m=>`<p>${m.name} <button onclick="invite(${m.id})">குறியீடு உருவாக்கு</button>${newCode&&newCode.m==m.id?` <b style="font-size:20px;letter-spacing:2px">${newCode.c}</b>`:''}</p>`).join('')+`</div><div class="card"><b>யார் எதைப் பார்க்கலாம்</b><p style="font-size:13px">இப்போது: ${S.view=='all'?'எல்லோரும் எல்லோரின் கணக்கையும் பார்க்கலாம்':'ஒவ்வொருவரும் தன் கணக்கை மட்டும் பார்க்கலாம்'}<br><button class=w onclick="adm('setCfg',{key:'audience',value:'${S.view=='all'?'own':'all'}'})">மாற்று</button></p></div><div class="card"><b>உறுப்பினர் பெயர்கள்</b>`+S.members.map(m=>`<p><input id="mn${m.id}" value="${m.name}"><button onclick="adm('setMember',{id:${m.id},name:document.getElementById('mn${m.id}').value})">சேமி</button><button class=r onclick="rmPreview(${m.id})">நீக்கு</button></p>`).join('')+'<div id="rm"></div></div>'+'<div class="card"><b>உறுப்பினர் சேர்</b><p style="font-size:13px">புதியவருக்கு ஒரு முறை குறியீட்டை உருவாக்கிக் கொடுங்கள்.</p><p><input id="amN" maxlength="40" placeholder="பெயர்"><button onclick="admAdd()">சேர்</button></p></div>'+`<div class="card"><b>நீக்கியவர்கள் (${(S.removed||[]).length})</b>`+(((S.removed||[]).length)?S.removed.map(r=>`<p>${esc(r.name)} – ${r.settle>=0?'குழு தர வேண்டியது':'இவர் குழுவுக்குத் தர வேண்டியது'} ${R(Math.abs(r.settle))}<br><span style="font-size:12px">நீக்கியது ${dd(r.at)} · தர வேண்டிய நாள் ${dd(r.due)} · மீதம் ${remDays(r.due)} நாள்</span></p>`).join(''):'<p>யாரும் இல்லை</p>')+'</div>'}
+ if(V!==null)d='';document.getElementById('adm').innerHTML=d}
+let PP={};
+function ppList(t,lid){const out=[],cap=addD(S.today,10);
+ if(t=='save'){for(let i=1;i<=10;i++){const x=addD(S.today,i);if(x>cap)break;const tk=S.pay.some(function(p){return String(p.member)==String(me)&&p.type=='save'&&p.day==x&&p.status!='no'});if(!tk)out.push({day:x,amt:dayAmt(x)})}}
+ else{const l=S.loans.filter(function(x){return String(x.id)==String(lid)})[0];if(!l)return out;const sc=sched(l),st=istDate(+l.id),k=S.pay.filter(function(p){return String(p.loanId)==String(l.id)&&p.type=='loan'&&p.status!='no'}).length;
+  for(let i=0;k+i<sc.length;i++){const d=addD(st,k+i+1);if(d>cap)break;out.push({day:d,amt:sc[k+i].tot})}}
+ return out}
+function ppUI(t,lid){PP={t:t,lid:lid};const box=document.getElementById('pp');if(!box)return;const L=ppList(t,lid);
+ if(!L.length){box.innerHTML='<p style="font-size:13px;color:#b3261e">முன்பணம் செலுத்த இந்த நாட்கள் இல்லை</p>';return}
+ const mx=Math.min(10,L.length);let o='';for(let i=1;i<=mx;i++)o+='<option value="'+i+'">'+i+(t=='save'?' நாட்கள்':' தவணைகள்')+'</option>';
+ box.innerHTML='<div style="margin-top:6px">'+(t=='save'?'எத்தனை நாட்கள்?':'எத்தனை தவணைகள்?')+' <select id="ppn" onchange="ppPrev()">'+o+'</select><div id="ppv"></div><button onclick="ppGo()">இந்தத் தொகையைச் செலுத்தினேன்</button><p style="font-size:12px;color:#666">admin சரிபார்த்த பிறகே கணக்கில் சேரும்.</p></div>';
+ ppPrev()}
+function ppPrev(){const e=document.getElementById('ppn'),v=document.getElementById('ppv');if(!e||!v)return;const L=ppList(PP.t,PP.lid),n=+e.value,d=L.slice(0,n),tt=d.reduce(function(a,x){return a+x.amt},0);
+ if(!d.length){v.innerHTML='';return}
+ v.innerHTML='<p style="font-size:13px"><b>'+n+(PP.t=='save'?' நாட்கள்':' தவணைகள்')+' · '+R(tt)+' · '+dd(d[0].day)+' முதல் '+dd(d[d.length-1].day)+' வரை</b></p>'}
+async function ppGo(){const e=document.getElementById('ppn');if(!e)return;const n=+e.value;apply(await call({action:'prepay',type:PP.t,loanId:PP.lid||'',n:n}),'முன்பணம் பதிவு செய்யப்பட்டது ✔ admin சரிபார்த்த பிறகே கணக்கில் சேரும்')}
+async function ppCancel(){if(!confirm('உங்கள் முன்பணம் கோரிக்கையை ரத்து செய்யவா?'))return;apply(await call({action:'cancelPrepay'}),'முன்பணம் ரத்து செய்யப்பட்டது')}
+async function admAdd(){const j=await call({action:'addMember',name:document.getElementById('amN').value});if(j.ok){S=j.state;render();msg('உறுப்பினர் சேர்க்கப்பட்டது ✔','okm');fx(true);loadNames()}else apply(j)}
+let BC=null;
+function bcCount(){const p=(S.pay||[]).filter(x=>x.status=='pending');const o={n:p.length,savN:0,sav:0,loanN:0,loan:0,penN:0,pen:0,depN:0,dep:0};
+ p.forEach(function(x){const a=+x.amount||0;if(x.type=='save'){o.sav+=a;o.savN++;}else if(x.type=='loan'){o.loan+=a;o.loanN++;}else if(x.type=='dep'){o.dep+=a;o.depN++;}else{o.pen+=a;o.penN++;}});return o}
+function bcPreview(){const o=bcCount();const box=document.getElementById('bc');if(!box)return;
+ if(!o.n){box.innerHTML='<p style="font-size:13px">உறுதி செய்ய எதுவும் இல்லை</p>';return}
+ BC=o;let h='<div style="background:#eef6f0;border-radius:10px;padding:10px;margin:8px 0"><b>இதை உறுதி செய்யப் போகிறீர்கள்</b>';
+ if(o.savN)h+='<p style="margin:4px 0">சேமிப்பு: '+o.savN+' · '+R(o.sav)+'</p>';
+ if(o.loanN)h+='<p style="margin:4px 0">தவணை: '+o.loanN+' · '+R(o.loan)+'</p>';
+ if(o.depN)h+='<p style="margin:4px 0">வைப்பு: '+o.depN+' · '+R(o.dep)+'</p>';
+ if(o.penN)h+='<p style="margin:4px 0">அபராதம்: '+o.penN+' · '+R(o.pen)+'</p>';
+ h+='<p style="margin:4px 0"><b>மொத்தம்: '+o.n+' · '+R(o.sav+o.loan+o.pen+o.dep)+'</b></p><p style="font-size:12px;color:#666">உறுதி செய்ததைத் திரும்பப் பெற முடியாது.</p><button onclick="bcGo()">ஆம், உறுதி செய்</button><button class=w onclick="bcClear()">வேண்டாம்</button></div>';
+ box.innerHTML=h}
+function bcClear(){BC=null;const box=document.getElementById('bc');if(box)box.innerHTML=''}
+async function bcGo(){if(!BC)return;const j=await call({action:'confirmAll',expect:BC.n});if(j.ok){S=j.state;BC=null;render();msg('எல்லாம் உறுதி செய்யப்பட்டது ✔','okm');fx(true)}else if(j.error=='changed'){bcPreview();msg('பட்டியல் மாறிவிட்டது. மீண்டும் பார்த்து உறுதி செய்யுங்கள்.','er');fx(false)}else apply(j)}
+async function depGo(){const e=document.getElementById('dpa');const v=Math.round(+e.value);if(!(v>0)){msg('தொகையை உள்ளிடவும்','er');fx(false);return}apply(await call({action:'iPaid',type:'dep',amount:v}),'வைப்பு பதிவு செய்யப்பட்டது ✔ admin சரிபார்த்த பிறகே கணக்கில் சேரும்')}
+let RM=null;
+function rmPreview(id){const m=(S.members||[]).filter(x=>String(x.id)==String(id))[0];const box=document.getElementById('rm');if(!m||!box)return;
+ const pay=S.pay||[];const sav=pay.filter(p=>String(p.member)==String(id)&&p.type=='save'&&p.status=='ok').reduce((a,p)=>a+p.amount,0);
+ const ls=(S.loans||[]).filter(l=>String(l.member)==String(id));const dueTot=ls.reduce((a,l)=>a+sched(l).reduce((x,s)=>x+s.tot,0),0);
+ const paid=pay.filter(p=>String(p.member)==String(id)&&p.type=='loan'&&p.status=='ok').reduce((a,p)=>a+p.amount,0);
+ const loan=Math.max(0,dueTot-paid);const pb=penBal(id);const settle=sav-loan-pb.left;
+ RM=id;box.innerHTML='<div style="background:#fde0de;border-radius:10px;padding:10px;margin:8px 0"><b>நீக்கப் போகிறீர்கள்: '+esc(m.name)+'</b><p style="margin:4px 0">சேமிப்பு: '+R(sav)+'</p><p style="margin:4px 0">கடன் பாக்கி: '+R(loan)+'</p><p style="margin:4px 0">அபராத பாக்கி: '+R(pb.left)+'</p><p style="margin:4px 0"><b>'+(settle>=0?'குழு தர வேண்டியது: '+R(settle):'இவர் குழுவுக்குத் தர வேண்டியது: '+R(-settle))+'</b></p><p style="font-size:12px">100 நாட்களுக்குள் தர வேண்டும். இப்போது பணம் செலுத்தும் வசதி இல்லை.</p><button class=r onclick="rmGo('+id+')">ஆம், நீக்கு</button><button class=w onclick="rmClear()">வேண்டாம்</button></div>'}
+function rmClear(){RM=null;const b=document.getElementById('rm');if(b)b.innerHTML=''}
+async function rmGo(id){if(RM!=id)return;const j=await call({action:'removeMember',id:id});if(j.ok){S=j.state;RM=null;render();msg('நீக்கப்பட்டது ✔','okm');fx(true)}else apply(j)}
+async function paid(t,l){const d=document.getElementById('pd');apply(await call({action:'iPaid',member:me,type:t,loanId:l,day:d?d.value:''}),'பதிவு செய்யப்பட்டது ✔ admin சரிபார்த்த பிறகு கணக்கில் சேரும்')}
+function rqCalc(){const e=document.getElementById('rq'),o=document.getElementById('rqPrev');if(!e||!o)return;const v=Math.round(+e.value);
+ if(!(v>=100&&v<=10000)){o.innerHTML=v?'<p style="color:#b3261e;font-size:13px">₹100 முதல் ₹10,000 வரை மட்டும்</p>':'';return}
+ const p=planFor(v);
+ o.innerHTML='<div class="card" style="background:#eef6f0;margin:8px 0"><b>கணக்கு</b><table><tr><th>நாட்கள்</th><td>'+p.days+'</td></tr><tr><th>தவணைகள்</th><td>'+p.n+'</td></tr><tr><th>வட்டி ('+p.rate+'%)</th><td>'+R(p.interest)+'</td></tr><tr><th>மொத்தம்</th><td><b>'+R(p.total)+'</b></td></tr><tr><th>தினசாலை</th><td><b>'+R(p.daily)+'</b>'+(p.last!=p.daily?'<br><span style="font-size:12px">கடைசி தவணை '+R(p.last)+'</span>':'')+'</td></tr></table></div>'}
+async function objectLoan(id){if(!confirm('இந்தக் கடனுக்கு நீங்கள் எதிர்ப்பு சொல்கிறீர்களா? பெயர் எல்லோருக்கும் தெரியும்.'))return;apply(await call({action:'objectLoan',id:id}),'எதிர்ப்பு பதிவு செய்யப்பட்டது ✔')}
+async function reqLoan(){const v=document.getElementById('rq').value;const e=document.getElementById('rqr');apply(await call({action:'reqLoan',amount:v,reason:e?e.value:''}),'கோரிக்கை அனுப்பப்பட்டது ✔ admin உறுதி செய்த பிறகு கடன் பதிவாகும்')}
+async function cancelReq(id){apply(await call({action:'cancelReq',id:id}),'கோரிக்கை ரத்து செய்யப்பட்டது')}
+async function adm(a,o){const j=await call(Object.assign({action:a},o));apply(j,a=='confirm'?'உறுதி செய்யப்பட்டது ✔':a=='approveLoan'?'கடன் பதிவு செய்யப்பட்டது ✔':a=='reject'||a=='rejectLoan'?'நிராகரிக்கப்பட்டது':'சேமிக்கப்பட்டது ✔')}
+load();loadNames().then(function(){if(!S)loginUI()});
+</script></body></html>
