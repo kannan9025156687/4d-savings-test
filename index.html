@@ -313,4 +313,5 @@ async function reqLoan(){const v=document.getElementById('rq').value;const e=doc
 async function cancelReq(id){apply(await call({action:'cancelReq',id:id}),'கோரிக்கை ரத்து செய்யப்பட்டது')}
 async function adm(a,o){const j=await call(Object.assign({action:a},o));apply(j,a=='confirm'?'உறுதி செய்யப்பட்டது ✔':a=='approveLoan'?'கடன் பதிவு செய்யப்பட்டது ✔':a=='reject'||a=='rejectLoan'?'நிராகரிக்கப்பட்டது':'சேமிக்கப்பட்டது ✔')}
 load();loadNames().then(function(){if(!S)loginUI()});
-</script></body></html>
+</script>
+ <script src="v27.js"></script>
