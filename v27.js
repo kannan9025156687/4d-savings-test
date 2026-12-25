@@ -18,10 +18,7 @@
     var loans=(S.loans||[]).filter(function(l){return String(l.member)==String(mid)});
     while(d<=t){
       var ok=(S.pay||[]).some(function(p){
-        if(String(p.member)!=String(mid)||p.type!='save'||p.day!=d||p.status=='no')return false;
-        if(ist(p.ts)<=d)return true;
-        var t0=new Date(p.ts).getTime();
-        return loans.some(function(l){return Math.abs(t0-(+l.id))<2000});
+        return String(p.member)==String(mid)&&p.type=='save'&&p.day==d&&p.status!='no';
       });
       if(!ok)out.push({day:d,amount:(typeof dayAmt==='function'?dayAmt(d):0)});
       d=addD(d,1);
