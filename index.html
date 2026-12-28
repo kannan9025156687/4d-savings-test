@@ -5,7 +5,7 @@
 .k{background:#e8f4ec;border-radius:10px;padding:10px}.k b{font-size:20px;display:block}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 3px;border-bottom:1px solid #eee;text-align:left}
 button{background:#14683b;color:#fff;border:0;border-radius:8px;padding:9px 12px;font-size:15px;margin:2px}button.r{background:#b3261e}button.w{background:#777}
 button{transition:transform .08s,filter .08s}.ppopt{display:block;width:100%;text-align:left;background:#14683b;color:#fff;margin:6px 0;padding:11px 12px;border-radius:10px}.ppopt b{font-size:16px}.ppopt span{font-size:12px;opacity:.9}.ppopt:disabled{background:#93a59a}.precard{border-left:6px solid #b3261e}.precard>b{color:#b3261e}button:active{transform:scale(.93);filter:brightness(.8)}button:disabled{opacity:.55}.sp{display:inline-block;width:12px;height:12px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px;margin-right:4px}@keyframes s{to{transform:rotate(360deg)}}#msg.okm{background:#d9f2e1;color:#0d5a2c;animation:pl .5s}#msg.er{background:#fde0de;color:#8c1d18;animation:sh .4s}@keyframes pl{0%{transform:scale(.9)}60%{transform:scale(1.04)}100%{transform:scale(1)}}@keyframes sh{20%{transform:translateX(-6px)}60%{transform:translateX(6px)}}.tick{position:fixed;z-index:9;font-size:44px;color:#14683b;background:#fff;border-radius:50%;width:70px;height:70px;line-height:70px;text-align:center;box-shadow:0 2px 12px #0004;pointer-events:none;animation:tk .9s ease-out forwards}.tick.x{color:#b3261e}@keyframes tk{0%{transform:scale(.2);opacity:0}30%{transform:scale(1.2);opacity:1}100%{transform:scale(1) translateY(-40px);opacity:0}}.tp{font-size:17px}input,select{padding:8px;font-size:15px;margin:2px;max-width:100%}.ok{color:#14683b}.pe{color:#b36b00}.bad{color:#b3261e}a.nl{color:#14683b;font-weight:600;text-decoration:underline}.upibox{text-align:center;background:#f7fbf8;border:1px dashed #b9d7c5;border-radius:10px;padding:10px;margin:10px 0}.upibox img{image-rendering:pixelated;background:#fff;border-radius:6px;border:1px solid #dbe9e0}.warn{background:#fff4e0;color:#7a4b00;border-radius:8px;padding:8px;font-size:13px;margin-top:8px;text-align:left;line-height:1.45}.rq{border-bottom:1px solid #eee;padding:6px 0;font-size:15px}.rq:last-child{border-bottom:0}</style></head><body>
-<header><b>4D சேமிப்பு குழு</b> <span id="bld" style="float:right;font-size:11px;opacity:.7;margin-left:10px">v31</span> <span id="who" style="float:right"></span></header>
+<header><b>4D சேமிப்பு குழு</b> <span id="bld" style="float:right;font-size:11px;opacity:.7;margin-left:10px">v32</span> <span id="who" style="float:right"></span></header>
 <main>
 <div id="login"></div>
 <div id="dash"></div><div id="act"></div><div id="adm"></div>
@@ -56,7 +56,7 @@ function msg(t,c){const e=document.getElementById('msg');e.style.animation='none
 function busy(b){document.querySelectorAll('button').forEach(x=>{if(b){x.disabled=true;if(x===lastB&&!x.dataset.o){x.dataset.o=x.innerHTML;x.innerHTML='<span class="sp"></span>பதிவு செய்கிறது...'}}else{x.disabled=false;if(x.dataset.o){x.innerHTML=x.dataset.o;delete x.dataset.o}}})}
 async function call(o){msg('பதிவு செய்கிறது...');busy(true);try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({token},o))});const j=await r.json();busy(false);return j}catch(e){busy(false);msg('இணைப்பு பிழை. மீண்டும் முயலவும்.','er');fx(false);return{ok:false,neterr:1}}}
 async function load(){if(!token){loginUI();return}try{const j=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'state',token})})).json();if(j.ok){enter(j.state)}else{signedOut()}}catch(e){msg('இணைப்பு பிழை')}}
-function apply(j,okmsg){if(j.ok){S=j.state;render();msg(okmsg||'பதிவு செய்யப்பட்டது ✔','okm');fx(true)}else if(j.neterr){}else{fx(false);const m={rmpending:'இவருக்கு சரிபார்ப்பில் உள்ள கோரிக்கை உள்ளது. முதலில் அதை முடிவு செய்யுங்கள்.',alreadyremoved:'இவர் ஏற்கனவே நீக்கப்பட்டவர்.',removed:'நீக்கப்பட்ட உறுப்பினர்.',pprange:'முன்பணம் செலுத்த இந்த நாட்கள் இல்லை',pending:'ஏற்கனவே சரிபார்ப்பில் உள்ளது',cap:'இனி நீட்டிக்க முடியாது (அதிகபட்சம் 3 நாள்) – இன்று மூட வேண்டும்',state:'இந்தக் கோரிக்கையின் நிலை மாறிவிட்டது. புதுப்பிக்கவும்.',done:'இந்த நாள் சேமிப்பு ஏற்கனவே சரிபார்க்கப்பட்டது',auth:'மீண்டும் உள்நுழையவும்',wrong:'கடவுச்சொல் அல்லது குறியீடு தவறு',server:'சேவையகப் பிழை. மீண்டும் முயலவும்',locked:'பல முறை தவறு. 10 நிமிடம் கழித்து முயலவும்',short:'குறைந்தது 6 எழுத்துகள்',bad:'தவறான மதிப்பு',nopen:'அபராதம் பாக்கி இல்லை',gone:'இந்த கோரிக்கை ஏற்கனவே முடிந்தது',range:'இந்த தேதி சேமிப்பு காலத்தில் இல்லை'};msg(m[j.error]||'பிழை: '+(j.error||''),'er');if(j.error=='auth'){signedOut()}}}
+function apply(j,okmsg){if(j.ok){S=j.state;render();msg(okmsg||'பதிவு செய்யப்பட்டது ✔','okm');fx(true)}else if(j.neterr){}else{fx(false);const m={rmpending:'இவருக்கு சரிபார்ப்பில் உள்ள கோரிக்கை உள்ளது. முதலில் அதை முடிவு செய்யுங்கள்.',alreadyremoved:'இவர் ஏற்கனவே நீக்கப்பட்டவர்.',removed:'நீக்கப்பட்ட உறுப்பினர்.',pprange:'முன்பணம் செலுத்த இந்த நாட்கள் இல்லை',nothing:'இந்தத் தொகையால் எதுவும் செலுத்த முடியாது',pending:'ஏற்கனவே சரிபார்ப்பில் உள்ளது',cap:'இனி நீட்டிக்க முடியாது (அதிகபட்சம் 3 நாள்) – இன்று மூட வேண்டும்',state:'இந்தக் கோரிக்கையின் நிலை மாறிவிட்டது. புதுப்பிக்கவும்.',done:'இந்த நாள் சேமிப்பு ஏற்கனவே சரிபார்க்கப்பட்டது',auth:'மீண்டும் உள்நுழையவும்',wrong:'கடவுச்சொல் அல்லது குறியீடு தவறு',server:'சேவையகப் பிழை. மீண்டும் முயலவும்',locked:'பல முறை தவறு. 10 நிமிடம் கழித்து முயலவும்',short:'குறைந்தது 6 எழுத்துகள்',bad:'தவறான மதிப்பு',nopen:'அபராதம் பாக்கி இல்லை',gone:'இந்த கோரிக்கை ஏற்கனவே முடிந்தது',range:'இந்த தேதி சேமிப்பு காலத்தில் இல்லை'};msg(m[j.error]||'பிழை: '+(j.error||''),'er');if(j.error=='auth'){signedOut()}}}
 function enter(st){V=null;S=st;role=st.role;me=st.me||'';render();loginUI()}
 function signedOut(){V=null;token='';sessionStorage.removeItem('4d-t');S=null;role='v';me='';document.getElementById('dash').innerHTML='';document.getElementById('act').innerHTML='';document.getElementById('adm').innerHTML='';document.getElementById('login').innerHTML='';loginUI()}
 function loginUI(){const e=document.getElementById('login');
@@ -369,11 +369,12 @@ function ppMenu(sel,lid){const box=document.getElementById('pp');if(!box)return;
   +'<button class="ppopt" disabled><b>3. ரெண்டும் சேர்த்து</b><br><span>கடன் இல்லாததால் இப்போது இல்லை</span></button>';
  else h+='<button class="ppopt" onclick="ppStep(\'loan\')"><b>2. கடன் தவணை முன்பணம்</b><br><span>வரும் தவணைகளை இப்போதே செலுத்தலாம்</span></button>'
   +'<button class="ppopt" onclick="ppStep(\'both\')"><b>3. ரெண்டும் சேர்த்து</b><br><span>அதே நாட்களுக்கு சேமிப்பும் தவணையும் – ஒரே பணம்</span></button>';
- h+='<button class="ppopt" disabled><b>4. தொகையை நானே தட்டச்சு செய்</b><br><span>விரைவில் வரும்</span></button>';
+ h+='<button class="ppopt" onclick="ppStep(\'amt\')"><b>4. தொகையை நானே தட்டச்சு செய்</b><br><span>நிலுவைத் தவணை + சேமிப்பு – தொகையை நீங்களே சொல்லுங்கள்</span></button>';
  if(pend)h+='<p style="font-size:13px;color:#b36b00">உங்கள் கடன் தவணை முன்பணம் இப்போது admin சரிபார்ப்பில் உள்ளது. அது முடிந்த பிறகு மீண்டும் தவணை முன்பணம் செலுத்தலாம்.</p>';
  box.innerHTML=h+'</div>'}
 function ppStep(t,lid){const box=document.getElementById('pp');if(!box)return;
  if(t=='save')return ppUI('save');
+ if(t=='amt')return ppAmtUI();
  if(t=='both')return ppBothUI(lid);
  const ls=openLoans();
  if(!ls.length){box.innerHTML='<p style="font-size:13px;color:#b3261e">உங்களுக்கு நடப்பில் கடன் இல்லை.</p>'+ppBack();return}
@@ -399,6 +400,44 @@ function ppBothUI(lid){const box=document.getElementById('pp');if(!box)return;
   +'<button onclick="ppGo()">இந்தத் தொகையைச் செலுத்தினேன்</button>'+ppBack()
   +'<p style="font-size:12px;color:#666">admin சரிபார்த்த பிறகே கணக்கில் சேரும். சேமிப்பும் தவணையும் தனித்தனி வரிசையாக admin-க்கு போகும்.</p></div>';
  ppPrev()}
+/* ===== v32: option 4 – தொகையை நானே தட்டச்சு செய் (typed amount) ===== */
+let AMT=null;
+function ppAmtUI(){const box=document.getElementById('pp');if(!box)return;PP={t:'amt',lid:''};AMT=null;
+ box.innerHTML='<div class="ppbox" style="margin-top:6px"><b style="font-size:16px">4. தொகையை நானே தட்டச்சு செய்</b>'
+  +'<p style="font-size:13px;margin:4px 0">நீங்கள் தட்டச்சு செய்யும் தொகை முதலில் நிலுவையில் உள்ள கடன் தவணைகளுக்குப் போகும் (பழைய தேதி முதலில்). மீதி வரும் தொகை வரும் சேமிப்பு நாட்களுக்குப் போகும் (அடுத்த 10 நாள் வரை). எதுவும் மிச்சம் வைக்கப்படாது – மீதம் இருந்தால் அதை இங்கேயே காட்டுவோம்.</p>'
+  +'தொகை ₹ <input id="ppa" type="number" min="1" step="1" inputmode="numeric" style="width:130px" onkeyup="if(event.key===\'Enter\')ppAmtCalc()">'
+  +'<button onclick="ppAmtCalc()">பிரிவைக் காட்டு</button>'
+  +'<div id="ppav"></div>'+ppBack()
+  +'<p style="font-size:12px;color:#666">admin சரிபார்த்த பிறகே கணக்கில் சேரும்.</p></div>'}
+async function ppAmtCalc(){const e=document.getElementById('ppa'),v=document.getElementById('ppav');if(!e||!v)return;
+ const a=Math.round(+e.value||0);
+ if(!(a>=1)){msg('தொகையை உள்ளிடவும்','er');fx(false);return}
+ const j=await call({action:'prepay',type:'amt',amount:a,preview:1});
+ if(!j.ok){apply(j);return}
+ AMT=a;v.innerHTML=ppAmtView(j.preview)}
+function ppAmtView(sp){
+ let h='<div style="background:#eef6f0;border-radius:10px;padding:10px;margin:8px 0;font-size:14px"><b>'+R(sp.amount)+' இப்படிப் பிரியும்</b>';
+ if(sp.inst&&sp.inst.length){
+  h+='<p style="margin:6px 0 2px"><b>கடன் தவணை: '+sp.inst.length+' · '+R(sp.instTotal)+'</b></p>';
+  h+=sp.inst.map(function(c){return '<div style="font-size:13px;margin-left:6px">• தவணை '+c.idx+' · '+fmtD(c.day)+' · '+R(c.amount)+'</div>'}).join('');
+ }else h+='<p style="margin:6px 0">கடன் தவணை: இல்லை</p>';
+ if(sp.sav&&sp.sav.length){const a=sp.sav[0].day,b=sp.sav[sp.sav.length-1].day;
+  h+='<p style="margin:6px 0 2px"><b>சேமிப்பு: '+sp.sav.length+' நாள் · '+R(sp.savTotal)+'</b> <span style="font-size:13px">('+dd(a)+(a!=b?' முதல் '+dd(b)+' வரை':'')+')</span></p>';
+ }else h+='<p style="margin:6px 0">சேமிப்பு: இல்லை</p>';
+ h+='<p style="margin:6px 0"><b>மொத்தம் செலுத்தப்படுவது '+R(sp.used)+'</b></p>';
+ if(sp.left>0)h+='<p style="margin:6px 0;color:#b3261e"><b>மீதம் '+R(sp.left)+' – இது எங்கும் சேர்க்கப்படவில்லை.</b>'+(sp.used>0?'<br><span style="font-size:13px">நீங்கள் UPI-ல் செலுத்துவது '+R(sp.used)+' மட்டும். தொகையை மாற்றி மீண்டும் "பிரிவைக் காட்டு" அழுத்தலாம்.</span>':'')+'</p>';
+ h+='</div>';
+ if(sp.used>0)h+='<button onclick="ppAmtGo()">'+R(sp.used)+' செலுத்தினேன்</button>';
+ else h+='<p style="font-size:13px;color:#b3261e">இந்தத் தொகையால் எதுவும் செலுத்த முடியாது. தொகையை மாற்றுங்கள்.</p>';
+ return h}
+async function ppAmtGo(){if(!AMT)return;
+ const j=await call({action:'prepay',type:'amt',amount:AMT});
+ if(j.ok){const sp=j.split||{},bits=[];
+  if(sp.instTotal)bits.push('கடன் தவணை '+sp.inst.length+' · '+R(sp.instTotal));
+  if(sp.savTotal)bits.push('சேமிப்பு '+sp.sav.length+' நாள் · '+R(sp.savTotal));
+  apply(j,'பதிவு செய்யப்பட்டது ✔ '+(bits.length?bits.join(' · ')+' · ':'')+'admin சரிபார்த்த பிறகே கணக்கில் சேரும்'+(sp.left>0?' · மீதம் '+R(sp.left)+' சேர்க்கப்படவில்லை':''));return}
+ if(j.error=='nothing'&&j.split){const v=document.getElementById('ppav');if(v)v.innerHTML=ppAmtView(j.split)}
+ apply(j)}
 function isPreRow(p){const d=String(p.day||'').slice(0,10);if(!d)return false;if(p.pre)return true;return d>String(S.today)}
 function preCard(){const rows=(S.pay||[]).filter(function(p){
   if(p.type!='save'&&p.type!='loan')return false;
@@ -464,7 +503,7 @@ async function cancelReq(id){apply(await call({action:'cancelReq',id:id}),'க�
 async function adm(a,o){const j=await call(Object.assign({action:a},o));apply(j,a=='confirm'?'உறுதி செய்யப்பட்டது ✔':a=='approveLoan'?'கடன் பதிவு செய்யப்பட்டது ✔':a=='reject'||a=='rejectLoan'||a=='rejectDay'?'நிராகரிக்கப்பட்டது':a=='approveDay'?'ஒரு நாள் கடன் பதிவு செய்யப்பட்டது ✔':'சேமிக்கப்பட்டது ✔')}
 load();loadNames().then(function(){if(!S)loginUI()});
 
-const BUILD='v31';
+const BUILD='v32';
 (function(){try{if(sessionStorage.getItem('bldchk'))return;sessionStorage.setItem('bldchk','1');fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/const BUILD='([^']+)'/.exec(t);if(m&&m[1]!==BUILD){location.replace(location.pathname+'?v='+m[1]);}}).catch(function(){});}catch(e){}})();
 </script>
 <script src="v27.js"></script>
