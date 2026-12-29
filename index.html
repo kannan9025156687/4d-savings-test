@@ -8,7 +8,7 @@ button{transition:transform .08s,filter .08s}.ppopt{display:block;width:100%;tex
 .shade{position:fixed;inset:0;background:#0006;z-index:20;display:flex;align-items:flex-end}
 .sheet{background:#fff;border-radius:16px 16px 0 0;padding:16px;width:100%;max-width:720px;margin:0 auto;box-shadow:0 -4px 20px #0004}
 .sheet button{width:100%;margin:6px 0}.bigcd.amber{color:#b36b00}.bigcd.red{color:#b3261e;animation:pls 1s ease-in-out infinite alternate}</style></head><body>
-<header><b>4D சேமிப்பு குழு</b> <span id="bld" style="float:right;font-size:11px;opacity:.7;margin-left:10px">v37</span> <span id="who" style="float:right"></span></header>
+<header><b>4D சேமிப்பு குழு</b> <span id="bld" style="float:right;font-size:11px;opacity:.7;margin-left:10px">v38</span> <span id="who" style="float:right"></span></header>
 <div id="strip"></div>
 <div id="sheet"></div>
 <main>
@@ -51,8 +51,9 @@ function objMs(){return (S&&S.objMs)||7200000}
 function qDeadline(q){const t=typeof q.ts==='number'?q.ts:Date.parse(String(q.ts));return isNaN(t)?0:t+objMs()}
 function qClosed(q){const dl=qDeadline(q);return !!q.closed||(dl>0&&Date.now()>dl)}
 function leftTxt(ms){if(ms<=0)return '0:00';const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function seenNames(q){return (q.seen||[]).map(function(id){return nm(id)}).join(', ')}
-function seenLine(q){const n=(q.seen||[]).length;
+function seenIds(q){const s=(q.seen||[]).slice();String(q.ans||'').split(',').filter(Boolean).forEach(function(x){const id=x.split(':')[0];if(id&&s.indexOf(id)<0)s.push(id)});return s}
+function seenNames(q){return seenIds(q).map(function(id){return nm(id)}).join(', ')}
+function seenLine(q){const n=seenIds(q).length;
  return '<span style="font-size:13px">'+(n?'<a class="nl" onclick="reqSeenToggle('+q.id+')">'+n+' பேர் பார்த்தார்கள்</a>':'<span style="color:#666">யாரும் இன்னும் பார்க்கவில்லை</span>')+'</span><div id="rs'+q.id+'" style="display:none;font-size:13px;color:#333;margin-top:2px">'+(n?seenNames(q):'')+'</div>'}
 function reqSeenToggle(id){const e=document.getElementById('rs'+id);if(!e)return;e.style.display=e.style.display=='none'?'block':'none'}
 function reqShareText(q){const pl=q.plan||planFor(q.amount,q.days,q.rate);const ms=qDeadline(q)-Date.now();
@@ -98,7 +99,7 @@ setInterval(reqTick,1000);
 document.addEventListener('click',function(e){const b=e.target&&e.target.closest?e.target.closest('#act button'):null;if(!b)return;if(!needAnsQ())return;e.preventDefault();e.stopPropagation();sheetRender()},true);
 function reqReadyCard(){const rs=(S.reqs||[]).filter(function(q){return q.status=='pending'&&qClosed(q)});if(!rs.length)return '';
  return '<div class="card" style="background:#eef6f0;border:1px solid #9ccfae"><b>எதிர்ப்பு காலம் முடிந்த கோரிக்கைகள் ('+rs.length+')</b><p style="font-size:13px">இவற்றுக்கு யாரும் எதிர்ப்பு சொல்லவில்லை. பணம் கொடுத்த பிறகு மட்டும் உறுதி அழுத்தவும்.</p>'+rs.map(function(q){
-  return '<p><b>'+nm(q.member)+'</b> – '+R(q.amount)+'<br><span style="font-size:13px">'+((q.seen||[]).length)+' பேர் பார்த்தார்கள் · எதிர்ப்பு இல்லை</span><br><button onclick="adm(\'approveLoan\',{id:'+q.id+'})">பணம் கொடுத்தேன் – உறுதி</button><button class=r onclick="adm(\'rejectLoan\',{id:'+q.id+'})">நிராகரி</button></p>'}).join('')+'</div>'}
+  return '<p><b>'+nm(q.member)+'</b> – '+R(q.amount)+'<br><span style="font-size:13px">'+seenIds(q).length+' பேர் பார்த்தார்கள் · எதிர்ப்பு இல்லை</span><br><button onclick="adm(\'approveLoan\',{id:'+q.id+'})">பணம் கொடுத்தேன் – உறுதி</button><button class=r onclick="adm(\'rejectLoan\',{id:'+q.id+'})">நிராகரி</button></p>'}).join('')+'</div>'}
 function reqLine(q){const pl=q.plan||planFor(q.amount,q.days,q.rate);let s='<div class="rq" id="rq'+q.id+'"><b>'+nm(q.member)+'</b> – '+R(q.amount);
  s+='<br><span style="font-size:13px">'+pl.days+' நாள் · '+pl.n+' தவணை · வட்டி '+R(pl.interest)+' · மொத்தம் '+R(pl.total)+' · தினசாலை '+R(pl.daily)+(pl.last!=pl.daily?' (கடைசி '+R(pl.last)+')':'')+'</span>';
  if(q.reason)s+='<br><span style="font-size:13px">காரணம்: '+esc(q.reason)+'</span>';
