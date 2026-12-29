@@ -8,7 +8,7 @@ button{transition:transform .08s,filter .08s}.ppopt{display:block;width:100%;tex
 .shade{position:fixed;inset:0;background:#0006;z-index:20;display:flex;align-items:flex-end}
 .sheet{background:#fff;border-radius:16px 16px 0 0;padding:16px;width:100%;max-width:720px;margin:0 auto;box-shadow:0 -4px 20px #0004}
 .sheet button{width:100%;margin:6px 0}.bigcd.amber{color:#b36b00}.bigcd.red{color:#b3261e;animation:pls 1s ease-in-out infinite alternate}</style></head><body>
-<header><b>4D சேமிப்பு குழு</b> <span id="bld" style="float:right;font-size:11px;opacity:.7;margin-left:10px">v36</span> <span id="who" style="float:right"></span></header>
+<header><b>4D சேமிப்பு குழு</b> <span id="bld" style="float:right;font-size:11px;opacity:.7;margin-left:10px">v37</span> <span id="who" style="float:right"></span></header>
 <div id="strip"></div>
 <div id="sheet"></div>
 <main>
@@ -112,7 +112,7 @@ function reqLine(q){const pl=q.plan||planFor(q.amount,q.days,q.rate);let s='<div
  else s+='<b style="color:#b3261e">✘ நிராகரிக்கப்பட்டது</b><span style="font-size:12px"> · நிர்வாகி '+dt(q.da)+'</span>';
  if(supOf(q).length)s+='<br><span style="font-size:13px">ஆதரவு: <b>'+byNames(supOf(q).join(','))+'</b></span>';
  {const mA=myAnsOf(q);if(mA)s+='<br><span style="font-size:13px">உங்கள் பதில்: <b>'+(mA==='o'?'எதிர்ப்பு':'ஆட்சேபனை இல்லை')+'</b> · <a class="nl" onclick="sheetForce('+q.id+')">மாற்று</a></span>'}
- if(q.status=='pending'&&!qClosed(q)&&me&&String(q.member)!=String(me))s+='<br><button class=r onclick="objectLoan('+q.id+')">நான் எதிர்க்கிறேன்</button>';
+ if(q.status=='pending'&&!qClosed(q)&&me&&String(q.member)!=String(me)&&!myAnsOf(q))s+='<br><button class=r onclick="objectLoan('+q.id+')">நான் எதிர்க்கிறேன்</button>';
  if(q.status=='pending'&&qClosed(q)&&me&&String(q.member)!=String(me))s+='<br><span style="font-size:12px;color:#666">எதிர்ப்பு காலம் முடிந்துவிட்டது</span>';
  if(me&&String(q.member)==String(me)&&(q.status=='pending'||q.status=='objected'))s+='<br><button class=w onclick="reqShare('+q.id+')">WhatsApp-ல் பகிர்</button>';
  return s+'</div>'}
