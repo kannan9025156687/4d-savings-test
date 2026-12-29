@@ -5,7 +5,7 @@
 .k{background:#e8f4ec;border-radius:10px;padding:10px}.k b{font-size:20px;display:block}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 3px;border-bottom:1px solid #eee;text-align:left}
 button{background:#14683b;color:#fff;border:0;border-radius:8px;padding:9px 12px;font-size:15px;margin:2px}button.r{background:#b3261e}button.w{background:#777}
 button{transition:transform .08s,filter .08s}.ppopt{display:block;width:100%;text-align:left;background:#14683b;color:#fff;margin:6px 0;padding:11px 12px;border-radius:10px}.ppopt b{font-size:16px}.ppopt span{font-size:12px;opacity:.9}.ppopt:disabled{background:#93a59a}.precard{border-left:6px solid #b3261e}.precard>b{color:#b3261e}button:active{transform:scale(.93);filter:brightness(.8)}button:disabled{opacity:.55}.sp{display:inline-block;width:12px;height:12px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px;margin-right:4px}@keyframes s{to{transform:rotate(360deg)}}#msg.okm{background:#d9f2e1;color:#0d5a2c;animation:pl .5s}#msg.er{background:#fde0de;color:#8c1d18;animation:sh .4s}@keyframes pl{0%{transform:scale(.9)}60%{transform:scale(1.04)}100%{transform:scale(1)}}@keyframes sh{20%{transform:translateX(-6px)}60%{transform:translateX(6px)}}.tick{position:fixed;z-index:9;font-size:44px;color:#14683b;background:#fff;border-radius:50%;width:70px;height:70px;line-height:70px;text-align:center;box-shadow:0 2px 12px #0004;pointer-events:none;animation:tk .9s ease-out forwards}.tick.x{color:#b3261e}@keyframes tk{0%{transform:scale(.2);opacity:0}30%{transform:scale(1.2);opacity:1}100%{transform:scale(1) translateY(-40px);opacity:0}}.tp{font-size:17px}input,select{padding:8px;font-size:15px;margin:2px;max-width:100%}.ok{color:#14683b}.pe{color:#b36b00}.bad{color:#b3261e}a.nl{color:#14683b;font-weight:600;text-decoration:underline}.upibox{text-align:center;background:#f7fbf8;border:1px dashed #b9d7c5;border-radius:10px;padding:10px;margin:10px 0}.upibox img{image-rendering:pixelated;background:#fff;border-radius:6px;border:1px solid #dbe9e0}.warn{background:#fff4e0;color:#7a4b00;border-radius:8px;padding:8px;font-size:13px;margin-top:8px;text-align:left;line-height:1.45}.rq{border-bottom:1px solid #eee;padding:6px 0;font-size:15px}.rq:last-child{border-bottom:0}</style></head><body>
-<header><b>4D சேமிப்பு குழு</b> <span id="bld" style="float:right;font-size:11px;opacity:.7;margin-left:10px">v32</span> <span id="who" style="float:right"></span></header>
+<header><b>4D சேமிப்பு குழு</b> <span id="bld" style="float:right;font-size:11px;opacity:.7;margin-left:10px">v33</span> <span id="who" style="float:right"></span></header>
 <main>
 <div id="login"></div>
 <div id="dash"></div><div id="act"></div><div id="adm"></div>
@@ -39,15 +39,45 @@ function upiCard(P){const q=penBal(me);let o='<option value="">தொகைய�
  +'<div style="font-size:13px;margin-top:6px;color:#555">QR-ஐ ஸ்கேன் செய்யவும் அல்லது UPI ஐடியை அழுத்தவும். GPay / PhonePe / Paytm திறக்கும்.</div>'
  +'<div class="warn">இது தானாக பணம் அனுப்பாது. தொகையை நீங்கள் உங்கள் UPI செயலியில் உறுதி செய்த பிறகே பணம் செல்லும். பணம் செலுத்திய பிறகு மட்டும் கீழே உள்ள பொத்தானை அழுத்தவும்; admin சரிபார்த்த பிறகே கணக்கில் சேரும்.</div></div>'}
 function byNames(v){const a=String(v||'').split(',').filter(Boolean);return a.length?a.map(x=>nm(x)).join(', '):'—'}
+/* ===== v33: the objection window (2 hours), who has seen a request, and Share ===== */
+function objMs(){return (S&&S.objMs)||7200000}
+function qDeadline(q){const t=typeof q.ts==='number'?q.ts:Date.parse(String(q.ts));return isNaN(t)?0:t+objMs()}
+function qClosed(q){const dl=qDeadline(q);return !!q.closed||(dl>0&&Date.now()>dl)}
+function leftTxt(ms){if(ms<=0)return '0:00';const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function seenNames(q){return (q.seen||[]).map(function(id){return nm(id)}).join(', ')}
+function seenLine(q){const n=(q.seen||[]).length;
+ return '<span style="font-size:13px">'+(n?'<a class="nl" onclick="reqSeenToggle('+q.id+')">'+n+' பேர் பார்த்தார்கள்</a>':'<span style="color:#666">யாரும் இன்னும் பார்க்கவில்லை</span>')+'</span><div id="rs'+q.id+'" style="display:none;font-size:13px;color:#333;margin-top:2px">'+(n?seenNames(q):'')+'</div>'}
+function reqSeenToggle(id){const e=document.getElementById('rs'+id);if(!e)return;e.style.display=e.style.display=='none'?'block':'none'}
+function reqShareText(q){const pl=q.plan||planFor(q.amount,q.days,q.rate);const ms=qDeadline(q)-Date.now();
+ return '4D சேமிப்பு குழு – கடன் கோரிக்கை\n'+nm(q.member)+' கேட்பது: '+R(q.amount)+'\n'+pl.days+' நாள் · '+pl.n+' தவணை · வட்டி '+R(pl.interest)+' · மொத்தம் '+R(pl.total)+' · தினசாலை '+R(pl.daily)+(pl.last!=pl.daily?' (கடைசி '+R(pl.last)+')':'')+'\n'+(ms>0?'எதிர்ப்பு சொல்ல இன்னும் '+leftTxt(ms)+' மீதம் உள்ளது.\n':'எதிர்ப்பு காலம் முடிந்தது.\n')+'யாரும் எதிர்க்கவில்லை என்றால் admin உறுதி செய்வார்.\nஇங்கே பாருங்கள்: '+location.origin+location.pathname}
+async function reqShare(id){const q=(S.reqs||[]).filter(function(x){return String(x.id)===String(id)})[0];if(!q)return;
+ const t=reqShareText(q);
+ if(navigator.share){try{await navigator.share({text:t});return}catch(e){}}
+ window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
+function reqTick(){let rerender=false;
+ document.querySelectorAll('[data-dl]').forEach(function(e){
+  const dl=+e.getAttribute('data-dl'),ms=dl-Date.now();
+  if(ms<=0){if(e.getAttribute('data-done')!=='1'){e.setAttribute('data-done','1');e.textContent='காலம் முடிந்தது';e.style.color='#b3261e';rerender=true}}
+  else{e.textContent='எதிர்ப்பு காலம்: '+leftTxt(ms)+' மீதம்'}});
+ if(rerender&&typeof render==='function'&&S)render()}
+setInterval(reqTick,1000);
+function reqReadyCard(){const rs=(S.reqs||[]).filter(function(q){return q.status=='pending'&&qClosed(q)});if(!rs.length)return '';
+ return '<div class="card" style="background:#eef6f0;border:1px solid #9ccfae"><b>எதிர்ப்பு காலம் முடிந்த கோரிக்கைகள் ('+rs.length+')</b><p style="font-size:13px">இவற்றுக்கு யாரும் எதிர்ப்பு சொல்லவில்லை. பணம் கொடுத்த பிறகு மட்டும் உறுதி அழுத்தவும்.</p>'+rs.map(function(q){
+  return '<p><b>'+nm(q.member)+'</b> – '+R(q.amount)+'<br><span style="font-size:13px">'+((q.seen||[]).length)+' பேர் பார்த்தார்கள் · எதிர்ப்பு இல்லை</span><br><button onclick="adm(\'approveLoan\',{id:'+q.id+'})">பணம் கொடுத்தேன் – உறுதி</button><button class=r onclick="adm(\'rejectLoan\',{id:'+q.id+'})">நிராகரி</button></p>'}).join('')+'</div>'}
 function reqLine(q){const pl=q.plan||planFor(q.amount,q.days,q.rate);let s='<div class="rq"><b>'+nm(q.member)+'</b> – '+R(q.amount);
  s+='<br><span style="font-size:13px">'+pl.days+' நாள் · '+pl.n+' தவணை · வட்டி '+R(pl.interest)+' · மொத்தம் '+R(pl.total)+' · தினசாலை '+R(pl.daily)+(pl.last!=pl.daily?' (கடைசி '+R(pl.last)+')':'')+'</span>';
  if(q.reason)s+='<br><span style="font-size:13px">காரணம்: '+esc(q.reason)+'</span>';
- s+='<br><span style="font-size:12px;color:#666">கேட்ட நேரம்: '+dt(q.at)+'</span><br>';
- if(q.status=='pending')s+='<b class=pe>⏳ எதிர்ப்பு யாரும் சொல்லவில்லை என்றால் நிர்வாகி உறுதி செய்வார்</b>';
+ s+='<br><span style="font-size:12px;color:#666">கேட்ட நேரம்: '+dt(q.at)+'</span>'
+ +((q.status=='pending'||q.status=='objected')?'<br><b data-dl="'+qDeadline(q)+'" style="font-size:13px;color:'+(qClosed(q)?'#b3261e':'#b36b00')+'">'+(qClosed(q)?'காலம் முடிந்தது':'எதிர்ப்பு காலம்: '+leftTxt(qDeadline(q)-Date.now())+' மீதம்')+'</b>':'')
+ +'<br>'+seenLine(q);
+ if(q.status=='pending'&&qClosed(q))s+='<b class=ok>✔ எதிர்ப்பு இல்லை · அட்மின் உறுதி செய்யலாம்</b>';
+ else if(q.status=='pending')s+='<b class=pe>⏳ எதிர்ப்பு யாரும் சொல்லவில்லை என்றால் நிர்வாகி உறுதி செய்வார்</b>';
  else if(q.status=='objected')s+='<b style="color:#b3261e">⚠ எதிர்ப்பு உள்ளது – நிர்வாகி முடிவு செய்வார்</b><br><span style="font-size:13px">எதிர்த்தவர்: <b>'+byNames(q.by)+'</b></span>';
  else if(q.status=='ok')s+='<b class=ok>✔ கடன் பதிவானது</b><span style="font-size:12px"> · நிர்வாகி உறுதி செய்தார் '+dt(q.da)+'</span>';
  else s+='<b style="color:#b3261e">✘ நிராகரிக்கப்பட்டது</b><span style="font-size:12px"> · நிர்வாகி '+dt(q.da)+'</span>';
- if(q.status=='pending'&&me&&String(q.member)!=String(me))s+='<br><button class=r onclick="objectLoan('+q.id+')">நான் எதிர்க்கிறேன்</button>';
+ if(q.status=='pending'&&!qClosed(q)&&me&&String(q.member)!=String(me))s+='<br><button class=r onclick="objectLoan('+q.id+')">நான் எதிர்க்கிறேன்</button>';
+ if(q.status=='pending'&&qClosed(q)&&me&&String(q.member)!=String(me))s+='<br><span style="font-size:12px;color:#666">எதிர்ப்பு காலம் முடிந்துவிட்டது</span>';
+ if(me&&String(q.member)==String(me)&&(q.status=='pending'||q.status=='objected'))s+='<br><button class=w onclick="reqShare('+q.id+')">WhatsApp-ல் பகிர்</button>';
  return s+'</div>'}
 
 let lastB=null;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b){lastB=b;if(navigator.vibrate)navigator.vibrate(20)}},true);
@@ -304,7 +334,7 @@ function render(){if(!S)return;if(S.removedSelf){const r=(S.removed||[]).filter(
  let d='';
  if(role=='a'){const pe=S.pay.filter(p=>p.status=='pending'&&!p.pre),pp=S.pay.filter(p=>p.status=='pending'&&p.pre);
   const rqs=(S.reqs||[]).filter(q=>q.status=='pending'||q.status=='objected');
-  d=`<div class="card"><b>கடன் கோரிக்கைகள் (${rqs.length})</b><p style="font-size:13px">பணம் கொடுத்த பிறகு மட்டும் உறுதி அழுத்தவும். தவணை எண்ணிக்கையும் வட்டியும் கோரிக்கையின் தொகைக்கு ஏற்ப தானாக வரும். எதிர்ப்பு வந்தால் நீங்கள் மட்டுமே முடிவு செய்யலாம்.</p>`+rqs.map(q=>{const pl=q.plan||planFor(q.amount,q.days,q.rate);return `<p>${nm(q.member)} – ${R(q.amount)} கேட்கிறார்${q.reason?`<br><span style="font-size:13px">காரணம்: ${esc(q.reason)}</span>`:''}<br><span style="font-size:13px">${pl.days} நாள் · ${pl.n} தவணை · வட்டி ${R(pl.interest)} · மொத்தம் ${R(pl.total)} · தினசாலை ${R(pl.daily)}${pl.last!=pl.daily?' (கடைசி '+R(pl.last)+')':''}</span>${q.status=='objected'?`<br><b style="color:#b3261e">⚠ எதிர்ப்பு: ${byNames(q.by)} – கலந்துரையாடல்</b>`:''}<br><span style="font-size:12px;color:#666">கேட்ட நேரம்: ${dt(q.at)}</span><br><button onclick="adm('approveLoan',{id:${q.id}})">பணம் கொடுத்தேன் – உறுதி</button><button class=r onclick="adm('rejectLoan',{id:${q.id}})">நிராகரி</button></p>`}).join('')+'</div>'+
+  d=reqReadyCard()+`<div class="card"><b>கடன் கோரிக்கைகள் (${rqs.length})</b><p style="font-size:13px">பணம் கொடுத்த பிறகு மட்டும் உறுதி அழுத்தவும். தவணை எண்ணிக்கையும் வட்டியும் கோரிக்கையின் தொகைக்கு ஏற்ப தானாக வரும். எதிர்ப்பு வந்தால் நீங்கள் மட்டுமே முடிவு செய்யலாம்.</p>`+rqs.map(q=>{const pl=q.plan||planFor(q.amount,q.days,q.rate);return `<p>${nm(q.member)} – ${R(q.amount)} கேட்கிறார்${q.reason?`<br><span style="font-size:13px">காரணம்: ${esc(q.reason)}</span>`:''}<br><span style="font-size:13px">${pl.days} நாள் · ${pl.n} தவணை · வட்டி ${R(pl.interest)} · மொத்தம் ${R(pl.total)} · தினசாலை ${R(pl.daily)}${pl.last!=pl.daily?' (கடைசி '+R(pl.last)+')':''}</span>${q.status=='objected'?`<br><b style="color:#b3261e">⚠ எதிர்ப்பு: ${byNames(q.by)} – கலந்துரையாடல்</b>`:''}<br><span style="font-size:12px;color:#666">கேட்ட நேரம்: ${dt(q.at)}</span><br><button onclick="adm('approveLoan',{id:${q.id}})">பணம் கொடுத்தேன் – உறுதி</button><button class=r onclick="adm('rejectLoan',{id:${q.id}})">நிராகரி</button></p>`}).join('')+'</div>'+
   dayAdminCard()+`<div class="card"><b>சரிபார்க்க வேண்டியவை (${pe.length})</b>`+(pe.length?'<p><button onclick="bcPreview()">எல்லாவற்றையும் உறுதி செய்</button></p><div id="bc"></div>':'')+pe.map(p=>`<p>${nm(p.member)} – ${p.type=='save'?'சேமிப்பு '+dd(p.day||S.today):p.type=='dep'?'வைப்பு':p.type=='pen'?'அபராதம்':p.type=='dl'?'ஒரு நாள் கடன்':'தவணை'} ${R(p.amount)}<br><button onclick="adm('confirm',{id:${p.id}})">உறுதி</button><button class=r onclick="adm('reject',{id:${p.id}})">நிராகரி</button></p>`).join('')+'</div>'+ppCard()+
   `<div class="card"><b>கடன் கொடு</b><select id="lm">${S.members.map(m=>`<option value=${m.id}>${m.name}</option>`).join('')}</select><br>தொகை <input id="lp" type="number"><br>தவணை எண்ணிக்கை <input id="ln" type="number" value=10><br>வட்டி % <input id="lr" type="number" value=${S.cfg.rate}><button onclick="adm('addLoan',{member:lm.value,principal:lp.value,n:ln.value,rate:lr.value})">கடன் பதிவு</button></div>`+
   admLoansCard()+
@@ -503,7 +533,7 @@ async function cancelReq(id){apply(await call({action:'cancelReq',id:id}),'க�
 async function adm(a,o){const j=await call(Object.assign({action:a},o));apply(j,a=='confirm'?'உறுதி செய்யப்பட்டது ✔':a=='approveLoan'?'கடன் பதிவு செய்யப்பட்டது ✔':a=='reject'||a=='rejectLoan'||a=='rejectDay'?'நிராகரிக்கப்பட்டது':a=='approveDay'?'ஒரு நாள் கடன் பதிவு செய்யப்பட்டது ✔':'சேமிக்கப்பட்டது ✔')}
 load();loadNames().then(function(){if(!S)loginUI()});
 
-const BUILD='v32';
+const BUILD='v33';
 (function(){try{if(sessionStorage.getItem('bldchk'))return;sessionStorage.setItem('bldchk','1');fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/const BUILD='([^']+)'/.exec(t);if(m&&m[1]!==BUILD){location.replace(location.pathname+'?v='+m[1]);}}).catch(function(){});}catch(e){}})();
 </script>
 <script src="v27.js"></script>
