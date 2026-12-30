@@ -8,7 +8,7 @@ button{transition:transform .08s,filter .08s}.ppopt{display:block;width:100%;tex
 .shade{position:fixed;inset:0;background:#0006;z-index:20;display:flex;align-items:flex-end}
 .sheet{background:#fff;border-radius:16px 16px 0 0;padding:16px;width:100%;max-width:720px;margin:0 auto;box-shadow:0 -4px 20px #0004}
 .sheet button{width:100%;margin:6px 0}.bigcd.amber{color:#b36b00}.bigcd.red{color:#b3261e;animation:pls 1s ease-in-out infinite alternate}</style></head><body>
-<header><b>4D சேமிப்பு குழு</b> <span id="bld" style="float:right;font-size:11px;opacity:.7;margin-left:10px">v38</span> <span id="who" style="float:right"></span></header>
+<header><b>4D சேமிப்பு குழு</b> <span id="bld" style="float:right;font-size:11px;opacity:.7;margin-left:10px">v39</span> <span id="who" style="float:right"></span></header>
 <div id="strip"></div>
 <div id="sheet"></div>
 <main>
@@ -17,7 +17,7 @@ button{transition:transform .08s,filter .08s}.ppopt{display:block;width:100%;tex
 <div id="msg" style="padding:6px;color:#b36b00"></div>
 </main>
 <script>
-const API='https://script.google.com/macros/s/AKfycbyKfagwHayCG0qglgbiEXsY32qVgxzhbDp863XitbSSsh9eQuKcHVXPSVJYvhqPkHW2FA/exec';
+const API='https://script.google.com/macros/s/AKfycbxALp_a3F13G3lbedc_WrPhtQClxzIYyGmjnFQhDSuAFbyubgXII3yp7bei4-A_bEXSPQ/exec';
 let S=null,role='v',me='',token=sessionStorage.getItem('4d-t')||'',newCode=null;
 let SESS=(function(){try{return Math.random().toString(36).slice(2)+Date.now().toString(36)}catch(e){return 'x'}})();
 let sheetForced=null,vYest=false;
@@ -121,10 +121,16 @@ function reqLine(q){const pl=q.plan||planFor(q.amount,q.days,q.rate);let s='<div
 let lastB=null;document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b){lastB=b;if(navigator.vibrate)navigator.vibrate(20)}},true);
 function fx(ok){const r=lastB&&lastB.isConnected?lastB.getBoundingClientRect():{left:innerWidth/2-35,top:innerHeight/2,width:70};const t=document.createElement('div');t.className='tick'+(ok?'':' x');t.textContent=ok?'✓':'✗';t.style.left=Math.max(4,Math.min(innerWidth-74,r.left+r.width/2-35))+'px';t.style.top=Math.max(4,(r.top||200)-20)+'px';document.body.appendChild(t);setTimeout(()=>t.remove(),1000);if(navigator.vibrate)navigator.vibrate(ok?[40,40,40]:[200])}
 function msg(t,c){const e=document.getElementById('msg');e.style.animation='none';void e.offsetWidth;e.style.animation='';e.innerText=t||'';e.className=c||'';e.style.fontWeight=c?'bold':'';e.style.borderRadius='8px'}
+function toast(t,ok){try{const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:60;background:'+(ok?'#14683b':'#b3261e')+';color:#fff;padding:12px 16px;border-radius:12px;font-size:15px;font-weight:700;box-shadow:0 4px 16px #0004;max-width:92vw;text-align:center';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.style.transition='opacity .4s';d.style.opacity='0';setTimeout(function(){d.remove()},450)},6000)}catch(e){}}
 function busy(b){document.querySelectorAll('button').forEach(x=>{if(b){x.disabled=true;if(x===lastB&&!x.dataset.o){x.dataset.o=x.innerHTML;x.innerHTML='<span class="sp"></span>பதிவு செய்கிறது...'}}else{x.disabled=false;if(x.dataset.o){x.innerHTML=x.dataset.o;delete x.dataset.o}}})}
-async function call(o){msg('பதிவு செய்கிறது...');busy(true);try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({token,sess:SESS},o))});const j=await r.json();busy(false);return j}catch(e){busy(false);msg('இணைப்பு பிழை. மீண்டும் முயலவும்.','er');fx(false);return{ok:false,neterr:1}}}
+async function call(o){msg('பதிவு செய்கிறது...');busy(true);
+ const body=JSON.stringify(Object.assign({token,sess:SESS},o));
+ const one=async function(){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:body});return await r.json()};
+ try{const j=await one();busy(false);return j}
+ catch(e){try{await new Promise(function(z){setTimeout(z,1200)});const j=await one();busy(false);return j}
+ catch(e2){busy(false);msg('இணைப்பு பிழை. மீண்டும் முயலவும்.','er');fx(false);return{ok:false,neterr:1}}}}
 async function load(){if(!token){loginUI();return}try{const j=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'state',token,sess:SESS})})).json();if(j.ok){enter(j.state)}else{signedOut()}}catch(e){msg('இணைப்பு பிழை')}}
-function apply(j,okmsg){if(j.ok){S=j.state;render();msg(okmsg||'பதிவு செய்யப்பட்டது ✔','okm');fx(true)}else if(j.neterr){}else{fx(false);const m={rmpending:'இவருக்கு சரிபார்ப்பில் உள்ள கோரிக்கை உள்ளது. முதலில் அதை முடிவு செய்யுங்கள்.',alreadyremoved:'இவர் ஏற்கனவே நீக்கப்பட்டவர்.',removed:'நீக்கப்பட்ட உறுப்பினர்.',pprange:'முன்பணம் செலுத்த இந்த நாட்கள் இல்லை',nothing:'இந்தத் தொகையால் எதுவும் செலுத்த முடியாது',pending:'ஏற்கனவே சரிபார்ப்பில் உள்ளது',cap:'இனி நீட்டிக்க முடியாது (அதிகபட்சம் 3 நாள்) – இன்று மூட வேண்டும்',state:'இந்தக் கோரிக்கையின் நிலை மாறிவிட்டது. புதுப்பிக்கவும்.',done:'இந்த நாள் சேமிப்பு ஏற்கனவே சரிபார்க்கப்பட்டது',auth:'மீண்டும் உள்நுழையவும்',wrong:'கடவுச்சொல் அல்லது குறியீடு தவறு',server:'சேவையகப் பிழை. மீண்டும் முயலவும்',locked:'பல முறை தவறு. 10 நிமிடம் கழித்து முயலவும்',short:'குறைந்தது 6 எழுத்துகள்',bad:'தவறான மதிப்பு',nopen:'அபராதம் பாக்கி இல்லை',gone:'இந்த கோரிக்கை ஏற்கனவே முடிந்தது',range:'இந்த தேதி சேமிப்பு காலத்தில் இல்லை'};msg(m[j.error]||'பிழை: '+(j.error||''),'er');if(j.error=='auth'){signedOut()}}}
+function apply(j,okmsg){if(j.ok){S=j.state;render();msg(okmsg||'பதிவு செய்யப்பட்டது ✔','okm');toast(okmsg||'பதிவு செய்யப்பட்டது ✔',true);fx(true)}else if(j.neterr){}else{fx(false);const m={rmpending:'இவருக்கு சரிபார்ப்பில் உள்ள கோரிக்கை உள்ளது. முதலில் அதை முடிவு செய்யுங்கள்.',alreadyremoved:'இவர் ஏற்கனவே நீக்கப்பட்டவர்.',removed:'நீக்கப்பட்ட உறுப்பினர்.',pprange:'முன்பணம் செலுத்த இந்த நாட்கள் இல்லை',nothing:'இந்தத் தொகையால் எதுவும் செலுத்த முடியாது',pending:'ஏற்கனவே சரிபார்ப்பில் உள்ளது',cap:'இனி நீட்டிக்க முடியாது (அதிகபட்சம் 3 நாள்) – இன்று மூட வேண்டும்',state:'இந்தக் கோரிக்கையின் நிலை மாறிவிட்டது. புதுப்பிக்கவும்.',done:'இந்த நாள் சேமிப்பு ஏற்கனவே சரிபார்க்கப்பட்டது',auth:'மீண்டும் உள்நுழையவும்',wrong:'கடவுச்சொல் அல்லது குறியீடு தவறு',server:'சேவையகப் பிழை. மீண்டும் முயலவும்',locked:'பல முறை தவறு. 10 நிமிடம் கழித்து முயலவும்',short:'குறைந்தது 6 எழுத்துகள்',bad:'தவறான மதிப்பு',nopen:'அபராதம் பாக்கி இல்லை',gone:'இந்த கோரிக்கை ஏற்கனவே முடிந்தது',range:'இந்த தேதி சேமிப்பு காலத்தில் இல்லை'};msg(m[j.error]||'பிழை: '+(j.error||''),'er');if(j.error=='auth'){signedOut()}}}
 function enter(st){V=null;S=st;role=st.role;me=st.me||'';render();loginUI()}
 function signedOut(){V=null;token='';sessionStorage.removeItem('4d-t');S=null;role='v';me='';document.getElementById('dash').innerHTML='';document.getElementById('act').innerHTML='';document.getElementById('adm').innerHTML='';document.getElementById('login').innerHTML='';loginUI()}
 function loginUI(){const e=document.getElementById('login');
@@ -569,10 +575,19 @@ function rqCalc(){const e=document.getElementById('rq'),o=document.getElementByI
 async function objectLoan(id){if(!confirm('இந்தக் கடனுக்கு நீங்கள் எதிர்ப்பு சொல்கிறீர்களா? பெயர் எல்லோருக்கும் தெரியும்.'))return;apply(await call({action:'objectLoan',id:id}),'எதிர்ப்பு பதிவு செய்யப்பட்டது ✔')}
 async function reqLoan(){const v=document.getElementById('rq').value;const e=document.getElementById('rqr');apply(await call({action:'reqLoan',amount:v,reason:e?e.value:''}),'கோரிக்கை அனுப்பப்பட்டது ✔ admin உறுதி செய்த பிறகு கடன் பதிவாகும்')}
 async function cancelReq(id){apply(await call({action:'cancelReq',id:id}),'கோரிக்கை ரத்து செய்யப்பட்டது')}
-async function adm(a,o){const j=await call(Object.assign({action:a},o));apply(j,a=='confirm'?'உறுதி செய்யப்பட்டது ✔':a=='approveLoan'?'கடன் பதிவு செய்யப்பட்டது ✔':a=='reject'||a=='rejectLoan'||a=='rejectDay'?'நிராகரிக்கப்பட்டது':a=='approveDay'?'ஒரு நாள் கடன் பதிவு செய்யப்பட்டது ✔':'சேமிக்கப்பட்டது ✔')}
+async function adm(a,o){const j=await call(Object.assign({action:a},o));
+ const okmsg=a=='confirm'?'உறுதி செய்யப்பட்டது ✔':a=='approveLoan'?'கடன் பதிவு செய்யப்பட்டது ✔':a=='reject'||a=='rejectLoan'||a=='rejectDay'?'நிராகரிக்கப்பட்டது':a=='approveDay'?'ஒரு நாள் கடன் பதிவு செய்யப்பட்டது ✔':'சேமிக்கப்பட்டது ✔';
+ if(!j.ok&&j.neterr&&o&&o.id){
+   const v=await call({action:'state'});
+   if(v.ok){S=v.state;render();
+     const still=(S.pay||[]).some(function(p){return String(p.id)==String(o.id)&&p.status=='pending'});
+     const done=(a=='confirm'||a=='reject')?!still:true;
+     if(done){msg(okmsg,'okm');toast(okmsg,true)}else{msg('முடியவில்லை. மீண்டும் முயலவும்.','er');toast('முடியவில்லை. மீண்டும் முயலவும்.',false)}
+     fx(done);return}}
+ apply(j,okmsg)}
 load();loadNames().then(function(){if(!S)loginUI()});
 
-const BUILD='v33';
+const BUILD='v39';
 (function(){try{if(sessionStorage.getItem('bldchk'))return;sessionStorage.setItem('bldchk','1');fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/const BUILD='([^']+)'/.exec(t);if(m&&m[1]!==BUILD){location.replace(location.pathname+'?v='+m[1]);}}).catch(function(){});}catch(e){}})();
 </script>
 <script src="v27.js"></script>
