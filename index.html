@@ -433,7 +433,7 @@ function __render(){if(!S)return;if(S.removedSelf){const r=(S.removed||[]).filte
    else lH+=`<p style="font-size:13px">தொகையை உள்ளிடுங்கள் – கணக்கு உடனே காட்டப்படும். எல்லோரும் பார்த்து யாரும் எதிர்க்கவில்லை என்றால் admin பணம் கொடுத்து உறுதி செய்வார்.</p>தொகை (₹100 – ₹10,000) <input id="rq" type="number" min="100" max="10000" step="1" oninput="rqCalc()"><div id="rqPrev"></div>ஏன் தேவை (விருப்பம்) <input id="rqr" maxlength="60" style="width:100%"><button onclick="reqLoan()">கடன் கேட்கிறேன்</button>`;}
   }lH+='</div>';}
  if(V!==null){a='';lH='';}
- document.getElementById('dash').innerHTML=h+a;
+ document.getElementById('dash').innerHTML=a+h;
  document.getElementById('act').innerHTML=lH;
  document.getElementById('acc').innerHTML=aH;try{stripRender();sheetRender()}catch(e){}if(document.getElementById('rq'))rqCalc();{const pd=document.getElementById('pd');if(pd){pd.min=P.st;pd.max=S.today;pd.value=pd.max}}
  let d='';
