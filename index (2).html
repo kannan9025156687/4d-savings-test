@@ -145,7 +145,7 @@ async function call(o){msg('பதிவு செய்கிறது...');bus
 async function load(){if(!token){loginUI();return}try{const j=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'state',token,sess:SESS})})).json();if(j.ok){enter(j.state)}else{signedOut()}}catch(e){msg('இணைப்பு பிழை')}}
 function apply(j,okmsg){if(j.ok){S=j.state;render();msg(okmsg||'பதிவு செய்யப்பட்டது ✔','okm');toast(okmsg||'பதிவு செய்யப்பட்டது ✔',true);fx(true)}else if(j.neterr){}else{fx(false);const m={rmpending:'இவருக்கு சரிபார்ப்பில் உள்ள கோரிக்கை உள்ளது. முதலில் அதை முடிவு செய்யுங்கள்.',alreadyremoved:'இவர் ஏற்கனவே நீக்கப்பட்டவர்.',removed:'நீக்கப்பட்ட உறுப்பினர்.',pprange:'முன்பணம் செலுத்த இந்த நாட்கள் இல்லை',nothing:'இந்தத் தொகையால் எதுவும் செலுத்த முடியாது',pending:'ஏற்கனவே சரிபார்ப்பில் உள்ளது',cap:'இனி நீட்டிக்க முடியாது (அதிகபட்சம் 3 நாள்) – இன்று மூட வேண்டும்',state:'இந்தக் கோரிக்கையின் நிலை மாறிவிட்டது. புதுப்பிக்கவும்.',done:'இந்த நாள் சேமிப்பு ஏற்கனவே சரிபார்க்கப்பட்டது',auth:'மீண்டும் உள்நுழையவும்',wrong:'கடவுச்சொல் அல்லது குறியீடு தவறு',server:'சேவையகப் பிழை. மீண்டும் முயலவும்',locked:'பல முறை தவறு. 10 நிமிடம் கழித்து முயலவும்',short:'குறைந்தது 6 எழுத்துகள்',bad:'தவறான மதிப்பு',nopen:'அபராதம் பாக்கி இல்லை',gone:'இந்த கோரிக்கை ஏற்கனவே முடிந்தது',range:'இந்த தேதி சேமிப்பு காலத்தில் இல்லை'};msg(m[j.error]||'பிழை: '+(j.error||''),'er');if(j.error=='auth'){signedOut()}}}
 function enter(st){V=null;S=st;role=st.role;me=st.me||'';render();loginUI()}
-function signedOut(){V=null;token='';sessionStorage.removeItem('4d-t');S=null;role='v';me='';document.getElementById('dash').innerHTML='';document.getElementById('act').innerHTML='';document.getElementById('adm').innerHTML='';document.getElementById('login').innerHTML='';loginUI()}
+function signedOut(){V=null;token='';sessionStorage.removeItem('4d-t');S=null;role='v';me='';document.getElementById('dash').innerHTML='';document.getElementById('act').innerHTML='';document.getElementById('adm').innerHTML='';document.getElementById('login').innerHTML='';try{document.getElementById('tabs').innerHTML=''}catch(e){}loginUI()}
 function loginUI(){const e=document.getElementById('login');
  if(S){e.innerHTML=`<div class="card"><b>${role=='a'?'நிர்வாகி (admin)':(role=='b'?(S.name||''):(memLabel(me)))}</b> <span style="float:right"><button class=w onclick="refresh()">புதுப்பி</button><button class=w onclick="logout()">வெளியேறு</button></span></div>`;return}
  if(e.querySelector('#lw')){syncLoginLists();return}
@@ -400,6 +400,36 @@ function paySheet(){
   if(pd){const P2=per();pd.min=P2.st;pd.max=S.today;if(!pd.value)pd.value=pd.max}
 }
 function payClose(){document.getElementById('paysheet').innerHTML=''}
+function verifyQueue(){
+  const rqs=(S.reqs||[]).filter(q=>q.status=='pending'||q.status=='objected');
+  const dls=(S.dl||[]).filter(d=>d.status=='req'||d.status=='objected');
+  const pes=(S.pay||[]).filter(p=>p.status=='pending'&&!isPreP(p));
+  const pps=(S.pay||[]).filter(p=>p.status=='pending'&&isPreP(p));
+  const n=rqs.length+dls.length+pes.length+pps.length;
+  let o='<div class="card"><b>சரிபார்க்க வேண்டியவை ('+n+')</b>';
+  if(!n)o+='<p style="font-size:13px">இப்போது எதுவும் இல்லை ✔</p>';
+  o+=rqs.map(function(q){
+    return '<div class="qrow"><span class="chip">கடன் கோரிக்கை</span>'+reqLine(q)
+      +'<p><button onclick="adm(\'approveLoan\',{id:'+q.id+'})">பணம் கொடுத்தேன் – உறுதி</button>'
+      +'<button class=r onclick="adm(\'rejectLoan\',{id:'+q.id+'})">நிராகரி</button></p></div>'}).join('');
+  o+=dls.map(function(d){
+    const tot=(+d.principal||0)+Math.round((+d.principal||0)*(+d.rate||5)/100*(+d.days||1));
+    return '<div class="qrow"><span class="chip">ஒரு நாள் கடன்</span><p>'+nm(d.member)+' – '+R(d.principal)+' · '+(+d.days||1)+' நாள் · வட்டி '+(+d.rate||5)+'% · மொத்தம் '+R(tot)+'</p>'
+      +'<p><button onclick="adm(\'approveDay\',{id:'+d.id+'})">பணம் கொடுத்தேன் – ஒப்புதல்</button>'
+      +'<button class=r onclick="adm(\'rejectDay\',{id:'+d.id+'})">நிராகரி</button></p></div>'}).join('');
+  o+=pes.map(function(p){
+    const t=p.type=='save'?'சேமிப்பு '+dd(p.day||S.today):p.type=='dep'?'வைப்பு':p.type=='pen'?'அபராதம்':p.type=='dl'?'ஒரு நாள் கடன்':'தவணை';
+    return '<div class="qrow"><span class="chip">சரிபார்ப்பு</span><p>'+nm(p.member)+' – '+t+' '+R(p.amount)+'</p>'
+      +'<p><button onclick="adm(\'confirm\',{id:'+p.id+'})">உறுதி</button>'
+      +'<button class=r onclick="adm(\'reject\',{id:'+p.id+'})">நிராகரி</button></p></div>'}).join('');
+  o+=pps.map(function(p){
+    return '<div class="qrow"><span class="chip">முன்பணம்</span><p>'+nm(p.member)+' – முன்பணம் '+(p.type=='loan'?'தவணை':'சேமிப்பு')+' '+dd(p.day)+' '+R(p.amount)+'</p>'
+      +'<p><button onclick="adm(\'confirm\',{id:'+p.id+'})">உறுதி</button>'
+      +'<button class=r onclick="adm(\'reject\',{id:'+p.id+'})">நிராகரி</button></p></div>'}).join('');
+  if(pes.length)o+='<p><button onclick="bcPreview()">எல்லாவற்றையும் உறுதி செய்</button></p><div id="bc"></div>';
+  return o+'</div>';
+}
+
 function render(){__render();applyTab();tabsRender()}
 function __render(){if(!S)return;if(S.removedSelf){const r=(S.removed||[]).filter(x=>String(x.id)==String(me))[0]||{};document.getElementById('dash').innerHTML='<div class="card"><b>நீக்கப்பட்டீர்கள்</b><p>நீங்கள் குழுவிலிருந்து நீக்கப்பட்டீர்கள்'+(r.at?' ('+dd(r.at)+')':'')+'. '+((r.settle||0)>=0?'குழு உங்களுக்குத் தர வேண்டியது '+R(r.settle||0):'நீங்கள் குழுவுக்குத் தர வேண்டியது '+R(-(r.settle||0)))+'.</p><p style="font-size:13px">இப்போது எதையும் பதிவு செய்ய முடியாது. admin-ஐ தொடர்பு கொள்ளுங்கள்.</p></div>';document.getElementById('act').innerHTML='';document.getElementById('adm').innerHTML='';return}if(role=='b')return bRender();const c=calc(),P=per();let h='',lH='',aH='';
 
@@ -439,8 +469,7 @@ function __render(){if(!S)return;if(S.removedSelf){const r=(S.removed||[]).filte
  let d='';
  if(role=='a'){const pe=S.pay.filter(p=>p.status=='pending'&&!p.pre),pp=S.pay.filter(p=>p.status=='pending'&&p.pre);
   const rqs=(S.reqs||[]).filter(q=>q.status=='pending'||q.status=='objected');
-  d=reqReadyCard()+`<div class="card"><b>கடன் கோரிக்கைகள் (${rqs.length})</b><p style="font-size:13px">பணம் கொடுத்த பிறகு மட்டும் உறுதி அழுத்தவும். தவணை எண்ணிக்கையும் வட்டியும் கோரிக்கையின் தொகைக்கு ஏற்ப தானாக வரும். எதிர்ப்பு வந்தால் நீங்கள் மட்டுமே முடிவு செய்யலாம்.</p>`+rqs.map(q=>{const pl=q.plan||planFor(q.amount,q.days,q.rate);return `<p>${nm(q.member)} – ${R(q.amount)} கேட்கிறார்${q.reason?`<br><span style="font-size:13px">காரணம்: ${esc(q.reason)}</span>`:''}<br><span style="font-size:13px">${pl.days} நாள் · ${pl.n} தவணை · வட்டி ${R(pl.interest)} · மொத்தம் ${R(pl.total)} · தினசாலை ${R(pl.daily)}${pl.last!=pl.daily?' (கடைசி '+R(pl.last)+')':''}</span>${q.status=='objected'?`<br><b style="color:#b3261e">⚠ எதிர்ப்பு: ${byNames(q.by)} – கலந்துரையாடல்</b>`:''}<br><span style="font-size:12px;color:#666">கேட்ட நேரம்: ${dt(q.at)}</span><br><button onclick="adm('approveLoan',{id:${q.id}})">பணம் கொடுத்தேன் – உறுதி</button><button class=r onclick="adm('rejectLoan',{id:${q.id}})">நிராகரி</button></p>`}).join('')+'</div>'+
-  dayAdminCard()+`<div class="card"><b>சரிபார்க்க வேண்டியவை (${pe.length})</b>`+(pe.length?'<p><button onclick="bcPreview()">எல்லாவற்றையும் உறுதி செய்</button></p><div id="bc"></div>':'')+pe.map(p=>`<p>${nm(p.member)} – ${p.type=='save'?'சேமிப்பு '+dd(p.day||S.today):p.type=='dep'?'வைப்பு':p.type=='pen'?'அபராதம்':p.type=='dl'?'ஒரு நாள் கடன்':'தவணை'} ${R(p.amount)}<br><button onclick="adm('confirm',{id:${p.id}})">உறுதி</button><button class=r onclick="adm('reject',{id:${p.id}})">நிராகரி</button></p>`).join('')+'</div>'+ppCard()+
+  d=verifyQueue()+
   `<div class="card"><b>கடன் கொடு</b><select id="lm">${S.members.map(m=>`<option value=${m.id}>${m.name}</option>`).join('')}</select><br>தொகை <input id="lp" type="number"><br>தவணை எண்ணிக்கை <input id="ln" type="number" value=10><br>வட்டி % <input id="lr" type="number" value=${S.cfg.rate}><button onclick="adm('addLoan',{member:lm.value,principal:lp.value,n:ln.value,rate:lr.value})">கடன் பதிவு</button></div>`+
   admLoansCard()+
   `${admBorrowers()}<details class="card"><summary>அமைப்புகள்</summary><div class="card"><b>தினசரி சேமிப்பு தொகை</b><p style="font-size:13px">இப்போது இந்த மாதம் ${moTxt(S.month)}: ${R(P.daily)}<br>அடுத்த மாதம் ${moTxt(P.nm)}: ${R(P.next)}</p><p>இந்த மாதம் <input id="sa" type="number" style="width:90px" value="${P.daily}"><button onclick="adm('setSaving',{amount:sa.value,month:'${S.month}'})">சேமி</button></p><p>அடுத்த மாதம் <input id="sn" type="number" style="width:90px" value="${P.next}"><button onclick="adm('setSaving',{amount:sn.value,month:'${P.nm}'})">சேமி</button></p><p style="font-size:13px">மாத இறுதியில் குழு கூடி முடிவு செய்த பிறகு அடுத்த மாதத் தொகையை அமைக்கவும். மாதம் முடிந்ததும் அது தானாக அந்த மாதத் தொகையாகும்.</p></div>`+
