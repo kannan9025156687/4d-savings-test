@@ -29,6 +29,10 @@ details.card>summary::-webkit-details-marker{display:none}
 .bub.r{align-self:flex-end;background:#14683b;color:#fff;border-bottom-right-radius:4px}
 .bub.l{align-self:flex-start;background:#eef2f7;color:#20303f;border-bottom-left-radius:4px}
 .bub.fine{background:#fff4e5;color:#7a4b00;border:1px solid #f0b45c}
+.sum{display:flex;gap:8px;margin-top:8px}
+.sum .sk{flex:1;background:#f7f3e8;border-radius:10px;padding:7px 8px;text-align:center}
+.sum .sk span{display:block;font-size:10.5px;color:#6b7b72;line-height:1.2}
+.sum .sk b{display:block;font-size:15px;color:#20303f;margin-top:2px}
 .bub b{display:block;font-size:18px}
 .bub span{display:block;font-size:12px;opacity:.85}
 .bub i{display:block;font-size:11px;font-style:normal;margin-top:3px;opacity:.95}
@@ -466,21 +470,32 @@ function histFilter(){const e=document.getElementById('hfm');const v=e?e.value:'
 
 /* ===== v42: chat-style history in the member detail ===== */
 function bubLabel(t){return t=='save'?'சேமிப்பு':t=='pen'?'அபராதம்':t=='loan'?'தவணை':t=='dl'?'ஒரு நாள் கடன்':t=='dep'?'வைப்பு':'பணம்'}
+function bubDay(v){
+  if(v==null||v==='')return '';
+  if(v instanceof Date)return istDate(v.getTime())||'';
+  const t=String(v);
+  if(/^\d{4}-\d{2}-\d{2}/.test(t))return t.slice(0,10);
+  const d=new Date(t);
+  return isNaN(d.getTime())?t.slice(0,10):istDate(d.getTime());
+}
 function bubItems(m){
   const id=String(m.id),items=[];
   (S.pay||[]).forEach(function(p){
-    if(String(p.member)!=id)return;if(p.status=='no')return;
-    items.push({side:'r',amt:+p.amount||0,type:p.type,ts:p.ts,day:String(p.day||''),status:p.status});
+    if(String(p.member)!=id||p.status=='no')return;
+    items.push({side:'r',amt:+p.amount||0,type:p.type,ts:p.ts,day:bubDay(p.day||p.ts),status:p.status});
   });
   (S.loans||[]).forEach(function(l){
     if(String(l.member)!=id)return;
-    const d=loanDate(l);items.push({side:'l',amt:+l.principal||0,type:'loanout',ts:d,day:d,status:'ok'});
+    const d=bubDay(loanDate(l));items.push({side:'l',amt:+l.principal||0,type:'loanout',ts:d,day:d,status:'ok'});
   });
   (S.dl||[]).forEach(function(d){
     if(String(d.member)!=id)return;
-    const t=String(d.taken||'').slice(0,10);items.push({side:'l',amt:+d.principal||0,type:'dlout',ts:t,day:t,status:'ok'});
+    const t=bubDay(d.taken||d.ts);items.push({side:'l',amt:+d.principal||0,type:'dlout',ts:t,day:t,status:'ok'});
   });
-  items.sort(function(a,b){return (new Date(b.ts)||0)-(new Date(a.ts)||0)});
+  items.sort(function(a,b){
+    if(a.day!=b.day)return a.day<b.day?1:-1;
+    return (new Date(b.ts)||0)-(new Date(a.ts)||0);
+  });
   return items;
 }
 function bubbleCard(m){
@@ -491,21 +506,21 @@ function bubbleCard(m){
   const due=ls.reduce(function(a,l){return a+sched(l).reduce(function(x,y){return x+y.tot},0)},0);
   const rep=(S.pay||[]).filter(function(p){return String(p.member)==id&&p.status=='ok'&&(p.type=='loan'||p.type=='dl')}).reduce(function(a,p){return a+ +p.amount},0);
   const bal=Math.max(0,due-rep);
-  let o='<div class="card"><b>கணக்கு</b><div class="g" style="margin-top:8px">'
-   +'<div class="k">மொத்தம் செலுத்தியது<b>'+R(paid)+'</b></div>'
-   +'<div class="k">மொத்தம் பெற்றது<b>'+R(recv)+'</b></div>'
-   +'<div class="k">மீதம்<b>'+R(bal)+'</b></div></div>';
-  o+='<div class="btg"><button id="btgB" class="on" onclick="bubToggle(\'b\')">வரைபடம்</button><button id="btgT" onclick="bubToggle(\'t\')">பட்டியல்</button></div>';
+  let o='<div class="card"><b>கணக்கு</b><div class="sum">'
+   +'<div class="sk"><span>மொத்தம் செலுத்தியது</span><b>'+R(paid)+'</b></div>'
+   +'<div class="sk"><span>மொத்தம் பெற்றது</span><b>'+R(recv)+'</b></div>'
+   +'<div class="sk"><span>மீதம்</span><b>'+R(bal)+'</b></div></div>';
+  o+='<div class="btg"><button id="btgB" class="on" onclick="bubToggle(\'b\')">காட்சி</button><button id="btgT" onclick="bubToggle(\'t\')">பட்டியல்</button></div>';
   o+='<div id="dbub"><div class="chat">';
   let last='';
   if(!items.length)o+='<p>பதிவு எதுவும் இல்லை</p>';
   items.forEach(function(i){
-    const d=String(i.day||'').slice(0,10);
-    if(d&&d!==last){o+='<div class="dsep">'+dd(d)+'-'+d.slice(0,4)+'</div>';last=d}
+    const d=i.day||'';
+    if(d&&d!==last){o+='<div class="dsep">'+fmtD(d)+'</div>';last=d}
     const cls=i.side=='r'?('bub r'+(i.type=='pen'?' fine':'')):'bub l';
     const who=i.type=='loanout'?'கடன் வாங்கியது':i.type=='dlout'?'ஒரு நாள் கடன்':bubLabel(i.type);
     const st=i.status=='pending'?'⏳ சரிபார்ப்பில்':'✔ admin உறுதி செய்தார்';
-    o+='<div class="'+cls+'"><b>'+R(i.amt)+'</b><span>'+who+' · '+(i.day?dd(i.day):dt(i.ts))+'</span><i>'+st+'</i></div>';
+    o+='<div class="'+cls+'"><b>'+R(i.amt)+'</b><span>'+who+'</span><i>'+st+'</i></div>';
   });
   o+='</div></div>';
   o+='</div>';
@@ -518,7 +533,6 @@ function bubToggle(k){
   if(bb)bb.className=(k=='b'?'on':'');
   if(bt)bt.className=(k=='t'?'on':'');
 }
-
 function payClose(){document.getElementById('paysheet').innerHTML=''}
 function verifyQueue(){
   const rqs=(S.reqs||[]).filter(q=>q.status=='pending'||q.status=='objected');
