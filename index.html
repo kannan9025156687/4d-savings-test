@@ -435,6 +435,7 @@ function paySheet(){
 let SEG='today';
 function segApply(){
   ['today','group','hist','log'].forEach(function(k){const e=document.getElementById('seg_'+k);if(e)e.style.display=(k===SEG?'block':'none')});
+  var dv=document.getElementById('v27');if(dv)dv.style.display=(role=='m'&&SEG!=='today')?'none':'';
   const b=document.getElementById('segbar');if(!b)return;
   b.innerHTML=[['today','இன்று'],['group','குழு'],['hist','வரலாறு'],['log','Log']].map(function(x){return '<button class="'+(SEG===x[0]?'on':'')+'" onclick="segGo(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');
 }
