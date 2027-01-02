@@ -30,12 +30,41 @@
     var u=unpaid(me);
     if(!u.length)return '';
     var w=+((S.waivers||{})[String(me)]||0);
-    var h=w>0?'<div class="card"><b>எனது அபராத தள்ளுபடிகள்</b><div id="v27log">ஏற்றுகிறது...</div></div>':'';
+    var h='';
     h+='<div class="card"><b>நிலுவை நாட்கள்</b><p style="font-size:15px">கட்டாத ஒவ்வொரு நாளையும் இங்கே செலுத்தலாம். admin சரிபார்த்த பிறகே கணக்கில் சேரும்.</p>';
     u.forEach(function(x){
       h+='<p>'+dmy(x.day)+' · '+R2(x.amount)+' <button class="w" onclick="V27.pay(\''+x.day+'\')">இந்த நாள் செலுத்தினேன்</button></p>';
     });
     return h+'</div>';
+  }
+  function logLine(r){
+    var d=String(r.detail||''),out='';
+    var m=d.match(/^(\d+)\s+days\s+(\d{4}-\d{2}-\d{2})\.\.(\d{4}-\d{2}-\d{2})\s+total\s+(\d+)\s*->\s*loan\s+(\d+)\s*x\s*(\d+)$/);
+    if(m){out=dmy(m[2])+' – '+dmy(m[3])+' · '+m[1]+' நாள் · மொத்தம் '+R2(m[4])+' · கடனாக மாற்றப்பட்டது ('+m[5]+' தவணை × '+R2(m[6])+')'}
+    else out=d;
+    return out;
+  }
+  function passiveHTML(){
+    if(role!='m'||!me)return '';
+    var w=+((S.waivers||{})[String(me)]||0);
+    if(!(w>0))return '';
+    return '<div class="card"><b>எனது அபராத தள்ளுபடிகள்</b><div id="v27log">'+(P.logHTML||'ஏற்றுகிறது...')+'</div></div>';
+  }
+  function paintLog(){
+    if(role!='m'||!me)return;
+    var w=+((S.waivers||{})[String(me)]||0);
+    if(!(w>0))return;
+    var key=me+':'+w;
+    if(P.logFor===key){var e0=E('v27log');if(e0&&P.logHTML)e0.innerHTML=P.logHTML;return}
+    P.logFor=key;
+    call({action:'admTool',op:'log',member:String(me)}).then(function(j){
+      if(!j.ok||!j.log||!j.log.length){P.logHTML='<p style="font-size:15px">பதிவு இல்லை</p>';return}
+      P.logHTML=j.log.map(function(r){
+        var line=logLine(r);
+        return '<p style="border-bottom:1px solid #eee;padding:6px 0"><b>'+R2(r.amount)+'</b> · '+esc(r.reason||'')+'<br><span style="font-size:15px;color:#666">'+dmy(String(r.at||'').slice(0,10))+(line?' · '+esc(line):'')+' · '+esc(r.by||'')+'</span></p>';
+      }).join('');
+      var e=E('v27log');if(e)e.innerHTML=P.logHTML;
+    });
   }
   function sel(id){return '<select id="'+id+'">'+S.members.map(function(m){return '<option value="'+m.id+'">'+esc(m.name)+'</option>'}).join('')+'</select>'}
   function adminHTML(){
@@ -70,12 +99,7 @@
     var h=memberHTML()+adminHTML();
     if(d.dataset.sig===h)return;
     d.dataset.sig=h;d.innerHTML=h;
-    if(role=='m'&&me){var w=+((S.waivers||{})[String(me)]||0);var key=me+':'+w;
-      if(w>0&&P.logFor!==key){P.logFor=key;call({action:'admTool',op:'log',member:String(me)}).then(function(j){
-        var e=E('v27log');if(!e)return;
-        if(!j.ok||!j.log||!j.log.length){e.innerHTML='<p style="font-size:15px">பதிவு இல்லை</p>';return}
-        e.innerHTML=j.log.map(function(r){return '<p style="font-size:15px">'+esc(r.at)+' · '+R2(r.amount)+' · <b>'+esc(r.reason||'')+'</b><br><span style="color:#666">'+esc(r.detail||'')+' · '+esc(r.by||'')+'</span></p>'}).join('');
-      });}}
+    paintLog();
     if(role=='a'){if(P.pay)paintPay();if(P.waive)paintWaive();if(P.conv)paintConv();}
   }
   function paintPay(){
@@ -160,6 +184,8 @@
         P.conv=null;apply(j,'மாற்றப்பட்டது ✔');
       });
     },
+    passiveHTML:passiveHTML,
+    paintLog:paintLog,
     clear:function(n){if(n==1){P.pay=null;E('v27p1').innerHTML=''}else if(n==2){P.waive=null;E('v27p2').innerHTML=''}else{P.conv=null;E('v27p3').innerHTML=''}}
   };
   var _r=render;

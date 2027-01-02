@@ -492,6 +492,7 @@ function logPane(){
     o+='<p style="border-bottom:1px solid #eee;padding:6px 0"><b>'+nm(q.member)+' – '+R(q.amount)+'</b><br><span style="font-size:15px;color:#666">கேட்ட நேரம் '+dt(q.at)+' · '+names+'</span></p>';
   });
   o+='</div>';
+    o+=(window.V27&&V27.passiveHTML?V27.passiveHTML():'');
   return o;
 }
 
