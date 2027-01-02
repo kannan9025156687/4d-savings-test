@@ -188,7 +188,7 @@ function lfUI(){const s=document.getElementById('lw'),e=document.getElementById(
  else if(r=='admin')e.innerHTML=pw;
  else e.innerHTML='<p>பெயர் <select id="lm">'+memOpts()+'</select></p>'+pw;}
 function cfUI(){const s=document.getElementById('cw'),e=document.getElementById('cfields');if(!e)return;const r=s?s.value:'m';
- const tail='<p>ஒரு முறை குறியீடு <input id="cc" inputmode="numeric" autocomplete="one-time-code"></p><p>புதிய கடவுச்சொல் (6+ எழுத்துகள்) <input id="cp" type="password" autocomplete="new-password"></p><button onclick="doClaim()">கடவுச்சொல் அமை</button>';
+ const tail='<p>ஒரு முறை குறியீடு <input id="cc" inputmode="numeric" autocomplete="one-time-code"></p><p>புதிய கடவுச்சொல் (6+ எழுத்துகள்) <input id="cp" type="password" autocomplete="new-password"></p><button class=w onclick="doClaim()">கடவுச்சொல் அமை</button>';
  if(r=='b')e.innerHTML='<p>கைபேசி எண் <input id="cp2" inputmode="numeric"></p>'+tail;
  else if(r=='admin')e.innerHTML=tail;
  else e.innerHTML='<p>பெயர் <select id="cm">'+memOpts()+'</select></p>'+tail;}
@@ -367,7 +367,7 @@ function dayMini(id){const d=(S.dl||[]).filter(function(x){return String(x.membe
 function dayCard(m,self){const c=dlCfg(),d=dayOf(m);
  if(!d){if(!self)return '';
   return '<div class="card"><b>ஒரு நாள் கடன்</b><p style="font-size:15px">இன்று காலையில் வாங்கி இன்று மாலையே திருப்பிச் செலுத்த வேண்டிய சிறு கடன். ஒரு நாளைக்கு '+c.rate+'% வட்டி. அதிகபட்சம் '+c.cap+' நாள். அதிகபட்சம் '+R(c.max)+'. admin ஒப்புதல் தேவை.</p>'
-   +'தொகை (₹100 – '+R(c.max)+') <input id="dla" type="number" min="100" max="'+c.max+'" step="1" style="width:120px"><br><button onclick="reqDay()">ஒரு நாள் கடன் கேட்கிறேன்</button></div>'}
+   +'தொகை (₹100 – '+R(c.max)+') <input id="dla" type="number" min="100" max="'+c.max+'" step="1" style="width:120px"><br><button class=w onclick="reqDay()">ஒரு நாள் கடன் கேட்கிறேன்</button></div>'}
  if(d.status=='req'||d.status=='objected'){
   return '<div class="card" style="background:#fff4e5;border:1px solid #f0b45c"><b>ஒரு நாள் கடன் – கோரிக்கை</b><p>'+R(d.principal)+' · admin ஒப்புதலுக்காக காத்திருக்கிறது ⏳</p>'+(self?'<button class=r onclick="cancelDay('+d.id+')">ரத்து செய்</button>':'')+'</div>'}
  const miss=d.miss||0;
@@ -607,7 +607,7 @@ function __render(){if(!S)return;if(S.removedSelf){const r=(S.removed||[]).filte
   {const my=(S.reqs||[]).filter(q=>String(q.member)==String(me)&&(q.status=='pending'||q.status=='objected'))[0];
    lH+='<div class="card"><b>கடன் கேட்க</b>';
    if(my){const pl=my.plan||planFor(my.amount,my.days,my.rate);lH+=`<p>உங்கள் கோரிக்கை ${R(my.amount)} – ${pl.days} நாள் · ${pl.n} தவணை · வட்டி ${R(pl.interest)} · மொத்தம் ${R(pl.total)} · தினசாலை ${R(pl.daily)}</p>`+(my.status=='objected'?`<p style="color:#b36b00"><b>⚠ எதிர்ப்பு: ${byNames(my.by)}</b><br>நிர்வாகி முடிவு செய்வார்.</p>`:'<p>admin பணம் கொடுத்து உறுதி செய்ய காத்திருக்கிறது ⏳</p>')+`<button class=r onclick="cancelReq(${my.id})">கோரிக்கையை ரத்து செய்</button>`}
-   else lH+=`<p style="font-size:15px">தொகையை உள்ளிடுங்கள் – கணக்கு உடனே காட்டப்படும். எல்லோரும் பார்த்து யாரும் எதிர்க்கவில்லை என்றால் admin பணம் கொடுத்து உறுதி செய்வார்.</p>தொகை (₹100 – ₹10,000) <input id="rq" type="number" min="100" max="10000" step="1" oninput="rqCalc()"><div id="rqPrev"></div>ஏன் தேவை (விருப்பம்) <input id="rqr" maxlength="60" style="width:100%"><button onclick="reqLoan()">கடன் கேட்கிறேன்</button>`;}
+   else lH+=`<p style="font-size:15px">தொகையை உள்ளிடுங்கள் – கணக்கு உடனே காட்டப்படும். எல்லோரும் பார்த்து யாரும் எதிர்க்கவில்லை என்றால் admin பணம் கொடுத்து உறுதி செய்வார்.</p>தொகை (₹100 – ₹10,000) <input id="rq" type="number" min="100" max="10000" step="1" oninput="rqCalc()"><div id="rqPrev"></div>ஏன் தேவை (விருப்பம்) <input id="rqr" maxlength="60" style="width:100%"><button class=w onclick="reqLoan()">கடன் கேட்கிறேன்</button>`;}
   }lH+='</div>';}
  if(V!==null){a='';lH='';}
  document.getElementById('dash').innerHTML='<div class="seg" id="segbar"></div><div id="seg_today">'+a+h+'</div><div id="seg_group" style="display:none">'+groupPane()+'</div><div id="seg_hist" style="display:none">'+histPane()+'</div>';segApply();
