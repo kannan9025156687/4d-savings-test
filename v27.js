@@ -37,6 +37,7 @@
     });
     return h+'</div>';
   }
+  function when(v){var t=String(v||'');return /^\d{4}-\d{2}-\d{2}/.test(t)?dmy(t.slice(0,10)):t}
   function logLine(r){
     var d=String(r.detail||''),out='';
     var m=d.match(/^(\d+)\s+days\s+(\d{4}-\d{2}-\d{2})\.\.(\d{4}-\d{2}-\d{2})\s+total\s+(\d+)\s*->\s*loan\s+(\d+)\s*x\s*(\d+)$/);
@@ -61,7 +62,7 @@
       if(!j.ok||!j.log||!j.log.length){P.logHTML='<p style="font-size:15px">பதிவு இல்லை</p>';return}
       P.logHTML=j.log.map(function(r){
         var line=logLine(r);
-        return '<p style="border-bottom:1px solid #eee;padding:6px 0"><b>'+R2(r.amount)+'</b> · '+esc(r.reason||'')+'<br><span style="font-size:15px;color:#666">'+dmy(String(r.at||'').slice(0,10))+(line?' · '+esc(line):'')+' · '+esc(r.by||'')+'</span></p>';
+        return '<p style="border-bottom:1px solid #eee;padding:6px 0"><b>'+R2(r.amount)+'</b> · '+esc(r.reason||'')+'<br><span style="font-size:15px;color:#666">'+when(r.at)+(line?' · '+esc(line):'')+' · '+esc(r.by||'')+'</span></p>';
       }).join('');
       var e=E('v27log');if(e)e.innerHTML=P.logHTML;
     });
@@ -99,6 +100,7 @@
     var h=memberHTML()+adminHTML();
     if(d.dataset.sig===h)return;
     d.dataset.sig=h;d.innerHTML=h;
+    try{d.style.display=(typeof SEG!=='undefined'&&SEG!=='today')?'none':''}catch(e){}
     paintLog();
     if(role=='a'){if(P.pay)paintPay();if(P.waive)paintWaive();if(P.conv)paintConv();}
   }
