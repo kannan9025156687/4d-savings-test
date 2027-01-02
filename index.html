@@ -36,6 +36,9 @@ details.card>summary::-webkit-details-marker{display:none}
 .bub b{display:block;font-size:20px}
 .bub span{display:block;font-size:15px;opacity:.85}
 .bub i{display:block;font-size:15px;font-style:normal;margin-top:3px;opacity:.95}
+.ctext{font-size:15px;font-weight:400;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+#chatbox{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
+.bub i a{color:inherit;text-decoration:underline}
 
 /* ===== v43: one type scale (heading 20 / body 15 / number 18 bold), one family ===== */
 html,body{font-size:15px!important;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil",sans-serif!important}
@@ -49,7 +52,7 @@ button.w{background:#fff;color:#20303f;border:1px solid #cfe0d5;font-weight:600;
 button.r{background:#b36b00;color:#fff}
 .ppopt b{font-size:20px!important}
 </style></head><body>
-<header><b>4D சேமிப்பு குழு</b> <span id="bld" style="float:right;font-size:15px;opacity:.7;margin-left:10px">v43</span> <span id="who" style="float:right"></span></header>
+<header><b>4D சேமிப்பு குழு</b> <span id="bld" style="float:right;font-size:15px;opacity:.7;margin-left:10px">v44</span> <span id="who" style="float:right"></span></header>
 <div id="strip"></div>
 <div id="paysheet"></div>
 <div id="sheet"></div>
@@ -60,7 +63,7 @@ button.r{background:#b36b00;color:#fff}
 </main>
 <nav id="tabs"></nav>
 <script>
-const API='https://script.google.com/macros/s/AKfycbxALp_a3F13G3lbedc_WrPhtQClxzIYyGmjnFQhDSuAFbyubgXII3yp7bei4-A_bEXSPQ/exec';
+const API='https://script.google.com/macros/s/AKfycbzBS6aVLbjy3058AL-b3sTkuQzQBiiTGoacwOMwANvIEYzUZXYvEv10RdynM879bGyA3wA_bEXSPQ/exec';
 let S=null,role='v',me='',token=sessionStorage.getItem('4d-t')||'',newCode=null;
 let SESS=(function(){try{return Math.random().toString(36).slice(2)+Date.now().toString(36)}catch(e){return 'x'}})();
 let sheetForced=null,vYest=false;
@@ -434,10 +437,11 @@ function paySheet(){
 /* ===== v41: three-way segment on the இன்று tab ===== */
 let SEG='today';
 function segApply(){
-  ['today','group','hist','log'].forEach(function(k){const e=document.getElementById('seg_'+k);if(e)e.style.display=(k===SEG?'block':'none')});
+  ['today','group','hist','log','chat'].forEach(function(k){const e=document.getElementById('seg_'+k);if(e)e.style.display=(k===SEG?'block':'none')});
+  try{chatTick()}catch(e){}
   var dv=document.getElementById('v27');if(dv)dv.style.display=(role=='m'&&SEG!=='today')?'none':'';
   const b=document.getElementById('segbar');if(!b)return;
-  b.innerHTML=[['today','இன்று'],['group','குழு'],['hist','வரலாறு'],['log','Log']].map(function(x){return '<button class="'+(SEG===x[0]?'on':'')+'" onclick="segGo(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');
+  b.innerHTML=[['today','இன்று'],['group','குழு'],['hist','வரலாறு'],['log','Log'],['chat','அரட்டை']].map(function(x){return '<button class="'+(SEG===x[0]?'on':'')+'" onclick="segGo(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');
 }
 function segGo(k){SEG=k;segApply();try{window.scrollTo(0,0)}catch(e){}}
 function groupPane(){
@@ -498,6 +502,55 @@ function logPane(){
 }
 
 
+/* ===== v44: members' group chat (text only, polls the Sheet) ===== */
+var CHAT={msgs:[],last:0,timer:null,busy:false};
+function chatPane(){
+  let o='<div class="card"><b>அரட்டை</b><p style="font-size:15px">குழு உறுப்பினர் அனைவரும் பார்க்கலாம், எழுதலாம். சேமிப்பு, கடன், அபராதம் விவரங்கள் இங்கே வராது.</p>';
+  o+='<div id="chatbox" class="chat"></div>';
+  o+='<div style="display:flex;gap:6px;margin-top:10px;align-items:flex-start"><input id="chatIn" maxlength="300" placeholder="உங்கள் செய்தி (300 எழுத்து வரை)" style="flex:1" onkeydown="if(event.key===\'Enter\'){event.preventDefault();chatSend()}"><button onclick="chatSend()">அனுப்பு</button></div>';
+  o+='</div>';
+  return o;
+}
+function chatRender(){
+  const el=document.getElementById('chatbox');if(!el)return;
+  if(!CHAT.msgs.length){el.innerHTML='<p style="font-size:15px">இன்னும் செய்தி இல்லை. முதலில் நீங்கள் எழுதலாம்.</p>';return}
+  el.innerHTML=CHAT.msgs.map(function(m){
+    const own=(role=='a')?(m.name=='admin'):(String(m.member)===String(me));
+    let h='<div class="bub '+(own?'r':'l')+'"><div class="ctext">'+esc(m.text)+'</div><span>'+esc(m.name)+' · '+esc(m.ts)+'</span>';
+    if(role=='a')h+='<i><a onclick="chatDel('+m.id+')">நீக்கு</a></i>';
+    return h+'</div>';
+  }).join('');
+  el.scrollTop=el.scrollHeight;
+}
+function chatMerge(list){
+  const seen={};CHAT.msgs.forEach(function(m){seen[m.id]=1});
+  list.forEach(function(m){if(!seen[m.id]){CHAT.msgs.push(m);seen[m.id]=1}});
+  CHAT.msgs.sort(function(a,b){return a.id-b.id});
+  if(CHAT.msgs.length)CHAT.last=Math.max(CHAT.last,CHAT.msgs[CHAT.msgs.length-1].id);
+  chatRender();
+}
+async function chatLoad(){
+  if(role!='m'&&role!='a')return;
+  if(CHAT.busy)return;CHAT.busy=true;
+  try{const j=await call({action:'chatList',since:0});if(j.ok){CHAT.msgs=[];chatMerge(j.msgs||[])}}
+  catch(e){}finally{CHAT.busy=false}
+}
+async function chatSend(){
+  const e=document.getElementById('chatIn');if(!e)return;
+  const t=String(e.value||'').trim();if(!t){toast('செய்தி காலியாக உள்ளது',false);return}
+  e.value='';
+  const j=await call({action:'chatSend',text:t});
+  if(j.ok&&j.msg){chatMerge([j.msg])}else{toast('அனுப்ப முடியவில்லை',false);e.value=t}
+}
+async function chatDel(id){
+  if(role!='a')return;
+  const j=await call({action:'chatDel',id:id});
+  if(j.ok){CHAT.msgs=CHAT.msgs.filter(function(m){return m.id!=id});chatRender();toast('நீக்கப்பட்டது',true)}else toast('நீக்க முடியவில்லை',false);
+}
+function chatTick(){
+  if(SEG==='chat'){if(!CHAT.timer){chatLoad();CHAT.timer=setInterval(chatLoad,10000)}}
+  else if(CHAT.timer){clearInterval(CHAT.timer);CHAT.timer=null}
+}
 /* ===== v42: chat-style history in the member detail ===== */
 function bubLabel(t){return t=='save'?'சேமிப்பு':t=='pen'?'அபராதம்':t=='loan'?'தவணை':t=='dl'?'ஒரு நாள் கடன்':t=='dep'?'வைப்பு':'பணம்'}
 function bubDay(v){
@@ -627,7 +680,7 @@ function __render(){if(!S)return;if(S.removedSelf){const r=(S.removed||[]).filte
    else lH+=`<p style="font-size:15px">தொகையை உள்ளிடுங்கள் – கணக்கு உடனே காட்டப்படும். எல்லோரும் பார்த்து யாரும் எதிர்க்கவில்லை என்றால் admin பணம் கொடுத்து உறுதி செய்வார்.</p>தொகை (₹100 – ₹10,000) <input id="rq" type="number" min="100" max="10000" step="1" oninput="rqCalc()"><div id="rqPrev"></div>ஏன் தேவை (விருப்பம்) <input id="rqr" maxlength="60" style="width:100%"><button class=w onclick="reqLoan()">கடன் கேட்கிறேன்</button>`;}
   }lH+='</div>';}
  if(V!==null){a='';lH='';}
- document.getElementById('dash').innerHTML='<div class="seg" id="segbar"></div><div id="seg_today">'+a+h+'</div><div id="seg_group" style="display:none">'+groupPane()+'</div><div id="seg_hist" style="display:none">'+histPane()+'</div><div id="seg_log" style="display:none">'+logPane()+'</div>';segApply();
+ document.getElementById('dash').innerHTML='<div class="seg" id="segbar"></div><div id="seg_today">'+a+h+'</div><div id="seg_group" style="display:none">'+groupPane()+'</div><div id="seg_hist" style="display:none">'+histPane()+'</div><div id="seg_log" style="display:none">'+logPane()+'</div><div id="seg_chat" style="display:none">'+chatPane()+'</div>';segApply();
  document.getElementById('act').innerHTML=lH;
  document.getElementById('acc').innerHTML=aH;try{stripRender();sheetRender()}catch(e){}if(document.getElementById('rq'))rqCalc();{const pd=document.getElementById('pd');if(pd){pd.min=P.st;pd.max=S.today;pd.value=pd.max}}
  let d='';
@@ -840,7 +893,7 @@ async function adm(a,o){const j=await call(Object.assign({action:a},o));
  apply(j,okmsg)}
 load();loadNames().then(function(){if(!S)loginUI()});
 
-const BUILD='v43';
+const BUILD='v44';
 (function(){try{if(sessionStorage.getItem('bldchk'))return;sessionStorage.setItem('bldchk','1');fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/const BUILD='([^']+)'/.exec(t);if(m&&m[1]!==BUILD){location.replace(location.pathname+'?v='+m[1]);}}).catch(function(){});}catch(e){}})();
 
 /* ===== v43: numeric cells line up ===== */
