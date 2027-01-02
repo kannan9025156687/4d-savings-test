@@ -55,7 +55,7 @@ button.w{background:#fff;color:#20303f;border:1px solid #cfe0d5;font-weight:600;
 button.r{background:#b36b00;color:#fff}
 .ppopt b{font-size:20px!important}
 </style></head><body>
-<header><b>4D சேமிப்பு குழு</b> <span id="bld" style="float:right;font-size:15px;opacity:.7;margin-left:10px">v45</span> <span id="who" style="float:right"></span></header>
+<header><b>4D சேமிப்பு குழு</b> <span id="bld" style="float:right;font-size:15px;opacity:.7;margin-left:10px">v46</span> <span id="who" style="float:right"></span></header>
 <div id="strip"></div>
 <div id="paysheet"></div>
 <div id="sheet"></div>
@@ -66,7 +66,7 @@ button.r{background:#b36b00;color:#fff}
 </main>
 <nav id="tabs"></nav>
 <script>
-const API='https://script.google.com/macros/s/AKfycbzBS6aVLbjy3058AL-b3sTkuQzQBiiTGoacwOMwANvIEYzUZXYvEv10RdynM879bGyA3w/exec';
+const API='https://script.google.com/macros/s/AKfycbz9UJUXUjWI5NJaTlDSNAt4WgvLxe2Z31znQC2Sn6EpoKEB2mdVNv-4t7yPBx3nC2V91A/exec';
 let S=null,role='v',me='',token=sessionStorage.getItem('4d-t')||'',newCode=null;
 let SESS=(function(){try{return Math.random().toString(36).slice(2)+Date.now().toString(36)}catch(e){return 'x'}})();
 let sheetForced=null,vYest=false;
@@ -887,17 +887,15 @@ async function reqLoan(){const v=document.getElementById('rq').value;const e=doc
 async function cancelReq(id){apply(await call({action:'cancelReq',id:id}),'கோரிக்கை ரத்து செய்யப்பட்டது')}
 async function adm(a,o){const j=await call(Object.assign({action:a},o));
  const okmsg=a=='confirm'?'உறுதி செய்யப்பட்டது ✔':a=='approveLoan'?'கடன் பதிவு செய்யப்பட்டது ✔':a=='reject'||a=='rejectLoan'||a=='rejectDay'?'நிராகரிக்கப்பட்டது':a=='approveDay'?'ஒரு நாள் கடன் பதிவு செய்யப்பட்டது ✔':'சேமிக்கப்பட்டது ✔';
- if(!j.ok&&j.neterr&&o&&o.id){
-   const v=await call({action:'state'});
-   if(v.ok){S=v.state;render();
-     const still=(S.pay||[]).some(function(p){return String(p.id)==String(o.id)&&p.status=='pending'});
-     const done=(a=='confirm'||a=='reject')?!still:true;
-     if(done){msg(okmsg,'okm');toast(okmsg,true)}else{msg('முடியவில்லை. மீண்டும் முயலவும்.','er');toast('முடியவில்லை. மீண்டும் முயலவும்.',false)}
-     fx(done);return}}
+ if(!j.ok&&o&&o.id&&(j.neterr||j.error=='gone'||j.error=='state')){
+   const v=await call({action:'state'});if(v.ok){S=v.state;render()}
+   const mm=j.neterr?'இணைப்பு தாமதம். பட்டியலைப் புதுப்பித்தேன். மீண்டும் முயலுங்கள்.':'இந்தக் கோரிக்கை ஏற்கனவே முடிந்துவிட்டது. பட்டியலைப் புதுப்பித்தேன்.';
+   msg(mm,'er');toast(mm,false);fx(false);return}
  apply(j,okmsg)}
 load();loadNames().then(function(){if(!S)loginUI()});
+document.addEventListener('visibilitychange',function(){try{if(document.visibilityState==='visible'&&S&&token&&role!='v'){refresh()}}catch(e){}});
 
-const BUILD='v45';
+const BUILD='v46';
 (function(){try{if(sessionStorage.getItem('bldchk'))return;sessionStorage.setItem('bldchk','1');fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/const BUILD='([^']+)'/.exec(t);if(m&&m[1]!==BUILD){location.replace(location.pathname+'?v='+m[1]);}}).catch(function(){});}catch(e){}})();
 
 /* ===== v43: numeric cells line up ===== */
