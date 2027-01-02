@@ -20,8 +20,20 @@ details.card>summary::-webkit-details-marker{display:none}
 .seg{display:flex;gap:6px;margin:10px 0 4px}
 .seg button{flex:1;background:#fff;color:#14683b;border:1px solid #cfe0d5;border-radius:10px;padding:10px 0;font-size:14px;font-weight:700;margin:0}
 .seg button.on{background:#14683b;color:#fff;border-color:#14683b}
+.btg{display:flex;gap:6px;margin:10px 0 2px}
+.btg button{flex:1;background:#fff;color:#14683b;border:1px solid #cfe0d5;border-radius:10px;padding:7px 0;font-size:13px;font-weight:700;margin:0}
+.btg button.on{background:#14683b;color:#fff;border-color:#14683b}
+.chat{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.dsep{align-self:center;font-size:12px;color:#6b7b72;background:#f1f5f2;border-radius:10px;padding:3px 10px;margin:6px 0}
+.bub{max-width:78%;padding:9px 12px;border-radius:14px;background:#f4efe4;color:#1b2b22}
+.bub.r{align-self:flex-end;background:#14683b;color:#fff;border-bottom-right-radius:4px}
+.bub.l{align-self:flex-start;background:#eef2f7;color:#20303f;border-bottom-left-radius:4px}
+.bub.fine{background:#fff4e5;color:#7a4b00;border:1px solid #f0b45c}
+.bub b{display:block;font-size:18px}
+.bub span{display:block;font-size:12px;opacity:.85}
+.bub i{display:block;font-size:11px;font-style:normal;margin-top:3px;opacity:.95}
 </style></head><body>
-<header><b>4D சேமிப்பு குழு</b> <span id="bld" style="float:right;font-size:11px;opacity:.7;margin-left:10px">v41</span> <span id="who" style="float:right"></span></header>
+<header><b>4D சேமிப்பு குழு</b> <span id="bld" style="float:right;font-size:11px;opacity:.7;margin-left:10px">v42</span> <span id="who" style="float:right"></span></header>
 <div id="strip"></div>
 <div id="paysheet"></div>
 <div id="sheet"></div>
@@ -263,7 +275,7 @@ function nameLink(m){return canSee(m.id)?`<a href="#" class="nl" onclick="openM(
 function openM(id){V=id;TAB='acc';render();window.scrollTo(0,0)}
 function backM(){V=null;TAB='acc';render();window.scrollTo(0,0)}
 function detail(m,card){const id=String(m.id),P=per();
- let x=`<div class="card"><button class=w onclick="backM()">← பின்செல்</button> <b style="font-size:18px;margin-left:8px">${m.name}</b></div>`+card;
+ let x=`<div class="card"><button class=w onclick="backM()">← பின்செல்</button> <b style="font-size:18px;margin-left:8px">${m.name}</b></div>`+card+bubbleCard(m)+'<div id="dtbl" style="display:none">';
  const sv=S.pay.filter(p=>String(p.member)==id&&p.type=='save'&&p.status!='no');const rows=[];
  const from=Math.max(0,P.due-31);for(let i=from;i<P.due;i++){const d=addD(P.st,i);const ps=sv.filter(p=>p.day==d);const ok=ps.find(p=>p.status=='ok'),pe=ps.find(p=>p.status=='pending');
   let st,col='';if(ok){st=isPreP(ok)?'✔ முன்பணம் உறுதி':(creditLoan(ok)?'✔ குழு முடிவு: கடனாக மாற்றப்பட்டது':'✔ செலுத்தினார்'+(ist(ok.ts)>d?' (தாமதம்)':''));col='ok'}else if(pe){st=(isPreP(pe)?'⏳ முன்பணம் – சரிபார்ப்பில்':'⏳ சரிபார்ப்பில்')+(ist(pe.ts)>d?' (தாமதம்)':'');col='pe'}else if(d>=S.today){st='இன்று – இன்னும் இல்லை'}else{st='✘ தவறியது (அபராதம் '+R(P.pen)+')';col='bad'}
@@ -278,7 +290,7 @@ function detail(m,card){const id=String(m.id),P=per();
  if(rq.length)x+=`<div class="card"><b>கடன் கோரிக்கைகள்</b>`+rq.map(q=>`<p>${R(q.amount)}${q.reason?`<br><span style="font-size:13px">காரணம்: ${esc(q.reason)}</span>`:''}<br><span style="font-size:12px;color:#666">கேட்ட நேரம்: ${dt(q.at)}</span><br>${q.status=='pending'?'<b class=pe>⏳ காத்திருக்கிறது</b>':q.status=='ok'?'<b class=ok>✔ கடன் பதிவானது</b>':'<b style="color:#b3261e">✘ நிராகரிக்கப்பட்டது</b>'}</p>`).join('')+'</div>';
  const pp=S.pay.filter(p=>String(p.member)==id&&p.type=='pen'&&p.status!='no');
  x+=`<div class="card"><b>அபராதம் செலுத்தியவை</b>`+(pp.length?pp.map(p=>`<p>${R(p.amount)} – ${p.status=='ok'?'<b class=ok>✔ சரிபார்க்கப்பட்டது</b>':'<b class=pe>⏳ சரிபார்ப்பில்</b>'}</p>`).join(''):'<p>எதுவும் இல்லை</p>')+'</div>';
- x+=`<div class="card"><button class=w onclick="backM()">← பின்செல்</button></div>`;return x}
+ x+='</div>';x+=`<div class="card"><button class=w onclick="backM()">← பின்செல்</button></div>`;return x}
 function loanTot(l){return sched(l).reduce((a,x)=>a+x.tot,0)}
 function loanInt(l){return sched(l).reduce((a,x)=>a+x.it,0)}
 function bUpi(am){return '<div class="upibox"><div style="font-size:13px;color:#555">admin-க்கு செலுத்த வேண்டியது</div>'
@@ -450,6 +462,62 @@ function histPick(v){
   return (S.pay||[]).filter(function(p){return !v||String(p.member)===v}).slice().sort(function(a,b){return new Date(b.ts)-new Date(a.ts)}).slice(0,120);
 }
 function histFilter(){const e=document.getElementById('hfm');const v=e?e.value:'';const el=document.getElementById('hlist');if(el)el.innerHTML=histRows(histPick(v))}
+
+
+/* ===== v42: chat-style history in the member detail ===== */
+function bubLabel(t){return t=='save'?'சேமிப்பு':t=='pen'?'அபராதம்':t=='loan'?'தவணை':t=='dl'?'ஒரு நாள் கடன்':t=='dep'?'வைப்பு':'பணம்'}
+function bubItems(m){
+  const id=String(m.id),items=[];
+  (S.pay||[]).forEach(function(p){
+    if(String(p.member)!=id)return;if(p.status=='no')return;
+    items.push({side:'r',amt:+p.amount||0,type:p.type,ts:p.ts,day:String(p.day||''),status:p.status});
+  });
+  (S.loans||[]).forEach(function(l){
+    if(String(l.member)!=id)return;
+    const d=loanDate(l);items.push({side:'l',amt:+l.principal||0,type:'loanout',ts:d,day:d,status:'ok'});
+  });
+  (S.dl||[]).forEach(function(d){
+    if(String(d.member)!=id)return;
+    const t=String(d.taken||'').slice(0,10);items.push({side:'l',amt:+d.principal||0,type:'dlout',ts:t,day:t,status:'ok'});
+  });
+  items.sort(function(a,b){return (new Date(b.ts)||0)-(new Date(a.ts)||0)});
+  return items;
+}
+function bubbleCard(m){
+  const id=String(m.id),items=bubItems(m);
+  const paid=items.filter(function(i){return i.side=='r'&&i.status=='ok'}).reduce(function(a,i){return a+i.amt},0);
+  const recv=items.filter(function(i){return i.side=='l'}).reduce(function(a,i){return a+i.amt},0);
+  const ls=(S.loans||[]).filter(function(l){return String(l.member)==id});
+  const due=ls.reduce(function(a,l){return a+sched(l).reduce(function(x,y){return x+y.tot},0)},0);
+  const rep=(S.pay||[]).filter(function(p){return String(p.member)==id&&p.status=='ok'&&(p.type=='loan'||p.type=='dl')}).reduce(function(a,p){return a+ +p.amount},0);
+  const bal=Math.max(0,due-rep);
+  let o='<div class="card"><b>கணக்கு</b><div class="g" style="margin-top:8px">'
+   +'<div class="k">மொத்தம் செலுத்தியது<b>'+R(paid)+'</b></div>'
+   +'<div class="k">மொத்தம் பெற்றது<b>'+R(recv)+'</b></div>'
+   +'<div class="k">மீதம்<b>'+R(bal)+'</b></div></div>';
+  o+='<div class="btg"><button id="btgB" class="on" onclick="bubToggle(\'b\')">வரைபடம்</button><button id="btgT" onclick="bubToggle(\'t\')">பட்டியல்</button></div>';
+  o+='<div id="dbub"><div class="chat">';
+  let last='';
+  if(!items.length)o+='<p>பதிவு எதுவும் இல்லை</p>';
+  items.forEach(function(i){
+    const d=String(i.day||'').slice(0,10);
+    if(d&&d!==last){o+='<div class="dsep">'+dd(d)+'-'+d.slice(0,4)+'</div>';last=d}
+    const cls=i.side=='r'?('bub r'+(i.type=='pen'?' fine':'')):'bub l';
+    const who=i.type=='loanout'?'கடன் வாங்கியது':i.type=='dlout'?'ஒரு நாள் கடன்':bubLabel(i.type);
+    const st=i.status=='pending'?'⏳ சரிபார்ப்பில்':'✔ admin உறுதி செய்தார்';
+    o+='<div class="'+cls+'"><b>'+R(i.amt)+'</b><span>'+who+' · '+(i.day?dd(i.day):dt(i.ts))+'</span><i>'+st+'</i></div>';
+  });
+  o+='</div></div>';
+  o+='</div>';
+  return o;
+}
+function bubToggle(k){
+  const b=document.getElementById('dbub'),t=document.getElementById('dtbl'),bb=document.getElementById('btgB'),bt=document.getElementById('btgT');
+  if(b)b.style.display=(k=='b'?'block':'none');
+  if(t)t.style.display=(k=='t'?'block':'none');
+  if(bb)bb.className=(k=='b'?'on':'');
+  if(bt)bt.className=(k=='t'?'on':'');
+}
 
 function payClose(){document.getElementById('paysheet').innerHTML=''}
 function verifyQueue(){
@@ -729,7 +797,7 @@ async function adm(a,o){const j=await call(Object.assign({action:a},o));
  apply(j,okmsg)}
 load();loadNames().then(function(){if(!S)loginUI()});
 
-const BUILD='v41';
+const BUILD='v42';
 (function(){try{if(sessionStorage.getItem('bldchk'))return;sessionStorage.setItem('bldchk','1');fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/const BUILD='([^']+)'/.exec(t);if(m&&m[1]!==BUILD){location.replace(location.pathname+'?v='+m[1]);}}).catch(function(){});}catch(e){}})();
 </script>
 <script src="v27.js"></script>
