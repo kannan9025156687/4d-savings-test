@@ -434,9 +434,9 @@ function paySheet(){
 /* ===== v41: three-way segment on the இன்று tab ===== */
 let SEG='today';
 function segApply(){
-  ['today','group','hist'].forEach(function(k){const e=document.getElementById('seg_'+k);if(e)e.style.display=(k===SEG?'block':'none')});
+  ['today','group','hist','log'].forEach(function(k){const e=document.getElementById('seg_'+k);if(e)e.style.display=(k===SEG?'block':'none')});
   const b=document.getElementById('segbar');if(!b)return;
-  b.innerHTML=[['today','இன்று'],['group','குழு'],['hist','வரலாறு']].map(function(x){return '<button class="'+(SEG===x[0]?'on':'')+'" onclick="segGo(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');
+  b.innerHTML=[['today','இன்று'],['group','குழு'],['hist','வரலாறு'],['log','Log']].map(function(x){return '<button class="'+(SEG===x[0]?'on':'')+'" onclick="segGo(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');
 }
 function segGo(k){SEG=k;segApply();try{window.scrollTo(0,0)}catch(e){}}
 function groupPane(){
@@ -478,6 +478,22 @@ function histPick(v){
   return (S.pay||[]).filter(function(p){return !v||String(p.member)===v}).slice().sort(function(a,b){return new Date(b.ts)-new Date(a.ts)}).slice(0,120);
 }
 function histFilter(){const e=document.getElementById('hfm');const v=e?e.value:'';const el=document.getElementById('hlist');if(el)el.innerHTML=histRows(histPick(v))}
+
+/* ===== v43: Log segment - passive records only ===== */
+function logPane(){
+  let o='<div class="card"><b>Log</b><p style="font-size:15px">இங்கே செயல் இல்லாத பதிவுகள் மட்டும்: யார் வந்தார்கள், யார் கோரிக்கையைப் பார்த்தார்கள்.</p></div>';
+  o+=visitLine();
+  const rq=(S.reqs||[]).slice().sort(function(a,b){return (+b.at||0)-(+a.at||0)}).slice(0,20);
+  o+='<div class="card"><b>கோரிக்கை பார்வைகள்</b>';
+  if(!rq.length)o+='<p>இன்னும் கோரிக்கை இல்லை</p>';
+  rq.forEach(function(q){
+    const ids=(typeof seenIds=='function')?seenIds(q):[];
+    const names=ids.length?ids.map(function(i){return nm(i)}).join(', '):'யாரும் இன்னும் பார்க்கவில்லை';
+    o+='<p style="border-bottom:1px solid #eee;padding:6px 0"><b>'+nm(q.member)+' – '+R(q.amount)+'</b><br><span style="font-size:15px;color:#666">கேட்ட நேரம் '+dt(q.at)+' · '+names+'</span></p>';
+  });
+  o+='</div>';
+  return o;
+}
 
 
 /* ===== v42: chat-style history in the member detail ===== */
@@ -580,11 +596,10 @@ function render(){__render();applyTab();tabsRender()}
 function __render(){if(!S)return;if(S.removedSelf){const r=(S.removed||[]).filter(x=>String(x.id)==String(me))[0]||{};document.getElementById('dash').innerHTML='<div class="card"><b>நீக்கப்பட்டீர்கள்</b><p>நீங்கள் குழுவிலிருந்து நீக்கப்பட்டீர்கள்'+(r.at?' ('+dd(r.at)+')':'')+'. '+((r.settle||0)>=0?'குழு உங்களுக்குத் தர வேண்டியது '+R(r.settle||0):'நீங்கள் குழுவுக்குத் தர வேண்டியது '+R(-(r.settle||0)))+'.</p><p style="font-size:15px">இப்போது எதையும் பதிவு செய்ய முடியாது. admin-ஐ தொடர்பு கொள்ளுங்கள்.</p></div>';document.getElementById('act').innerHTML='';document.getElementById('adm').innerHTML='';return}if(role=='b')return bRender();const c=calc(),P=per();let h='',lH='',aH='';
 
  if((S.due||[]).length)h+=`<div class="card" style="background:#fff4e5;border:1px solid #f0b45c"><b>கடன் நினைவூட்டல்</b>`+S.due.map(d=>{const mine=(role=='m'&&String(d.member)==String(me));const ln=(S.loans||[]).filter(l=>String(l.id)==String(d.loanId))[0];const n=mine&&ln?nextInst(ln):null;return `<p style="margin:6px 0">${nm(d.member)} – `+dueLine(d)+(n?`<br><button class=r onclick="dueConfirm(${d.loanId},${+d.count||1},${+d.amount||0})">மொத்தம் ${R(d.amount)} செலுத்தினேன் (${+d.count||1} தவணைகள்)</button>`+(d.state!='pending'?`<button class=w onclick="ppMenu('loan',${d.loanId})">முன்பணம்</button>`:''):'')+(!mine?`<span style="font-size:15px;color:#555"> · இவரது திரையில் செலுத்தும் பட்டன் உள்ளது</span>`:'')+`</p><div id="dconf"></div>`}).join('')+`</div>`;
- h+=`<details class="card"><summary>சுருக்கம் (சரிபார்த்தவை மட்டும்)</summary><div class="g" style="margin-top:8px"><div class="k">கையிருப்பு பணம்<b>${R(c.cash)}</b></div><div class="k">மொத்த சேமிப்பு<b>${R(c.sv)}</b></div><div class="k">கடனாக வெளியே<b>${R(c.out)}</b></div><div class="k">வட்டி லாபம்<b>${R(c.intr)}</b></div></div></details>`+preCard();
+ h+=preCard();
  if(S.dep&&(S.dep.total||S.dep.pending))h+=`<div class="card"><b>வெளியாள் வைப்பு (தனி)</b><p style="font-size:15px">கையிருப்பில் சேரவில்லை; கடனாகக் கொடுக்க முடியாது.</p><div class="g" style="margin-top:8px"><div class="k">மொத்த வைப்பு<b>${R(S.dep.total)}</b></div><div class="k">⏳ காத்திருக்கு<b>${R(S.dep.pending)}</b></div></div></div>`;
    h+=`<div class="card"><b class="tp">இன்று (${dd(S.today)}) – ஒவ்வொருவரும் ${R(P.daily)}</b>`+(S.today<P.st?`<p>சேமிப்பு ${dd(P.st)} அன்று தொடங்கும்.</p>`:'')+`<table><tr><th>பெயர்</th><th>இன்றைய நிலை</th></tr>`+S.members.map(m=>{const t=today1(m.id);return`<tr><td>${nameLink(m)}</td><td>${t=='ok'?'<b class=ok>✔ உறுதி</b>':t=='pe'?'<b class=pe>⏳ காத்திருக்கு</b>':'<b style="color:#b36b00">✘ தவறியது</b>'}</td></tr>`}).join('')+`</table><p style="font-size:15px">காலம்: ${dd(P.st)} முதல் தொடர்ச்சியாக (${P.due} நாள்). இன்று ஒவ்வொருவரும் ${R(P.daily)}. தவறிய நாளுக்கு அபராதம் ${R(P.pen)}; தாமதமாக செலுத்தினாலும் நீங்காது.</p></div>`;
 {const rq=(S.reqs||[]).slice().sort((x,y)=>(x.status=='pending'?0:1)-(y.status=='pending'?0:1)||y.id-x.id).slice(0,12);
- h+=visitLine();
  if(role!='a')lH+=`<div class="card"><b>கடன் கோரிக்கைகள்</b><p style="font-size:15px">கோரிக்கையை எல்லோரும் பார்க்கலாம். ஓகே செய்வது admin மட்டும்.</p>`+(rq.length?rq.map(reqLine).join(''):'<p>கோரிக்கை எதுவும் இல்லை</p>')+'</div>';}
 
  if(role=='m')aH+=bView();
@@ -610,7 +625,7 @@ function __render(){if(!S)return;if(S.removedSelf){const r=(S.removed||[]).filte
    else lH+=`<p style="font-size:15px">தொகையை உள்ளிடுங்கள் – கணக்கு உடனே காட்டப்படும். எல்லோரும் பார்த்து யாரும் எதிர்க்கவில்லை என்றால் admin பணம் கொடுத்து உறுதி செய்வார்.</p>தொகை (₹100 – ₹10,000) <input id="rq" type="number" min="100" max="10000" step="1" oninput="rqCalc()"><div id="rqPrev"></div>ஏன் தேவை (விருப்பம்) <input id="rqr" maxlength="60" style="width:100%"><button class=w onclick="reqLoan()">கடன் கேட்கிறேன்</button>`;}
   }lH+='</div>';}
  if(V!==null){a='';lH='';}
- document.getElementById('dash').innerHTML='<div class="seg" id="segbar"></div><div id="seg_today">'+a+h+'</div><div id="seg_group" style="display:none">'+groupPane()+'</div><div id="seg_hist" style="display:none">'+histPane()+'</div>';segApply();
+ document.getElementById('dash').innerHTML='<div class="seg" id="segbar"></div><div id="seg_today">'+a+h+'</div><div id="seg_group" style="display:none">'+groupPane()+'</div><div id="seg_hist" style="display:none">'+histPane()+'</div><div id="seg_log" style="display:none">'+logPane()+'</div>';segApply();
  document.getElementById('act').innerHTML=lH;
  document.getElementById('acc').innerHTML=aH;try{stripRender();sheetRender()}catch(e){}if(document.getElementById('rq'))rqCalc();{const pd=document.getElementById('pd');if(pd){pd.min=P.st;pd.max=S.today;pd.value=pd.max}}
  let d='';
