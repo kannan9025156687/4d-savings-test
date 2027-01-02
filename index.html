@@ -18,7 +18,7 @@ details.card>summary::-webkit-details-marker{display:none}
 .chip{display:inline-block;font-size:15px;padding:2px 8px;border-radius:10px;background:#e8f4ec;color:#14683b;margin-right:6px}
 .qrow{border-bottom:1px solid #eee;padding:8px 0}
 .seg{display:flex;gap:6px;margin:10px 0 4px}
-.seg button{flex:1;background:#fff;color:#14683b;border:1px solid #cfe0d5;border-radius:10px;padding:10px 0;font-size:15px;font-weight:700;margin:0}
+.seg button{flex:1;background:#fff;color:#14683b;border:1px solid #cfe0d5;border-radius:10px;padding:9px 2px;font-size:15px;font-weight:700;margin:0;white-space:nowrap}
 .seg button.on{background:#14683b;color:#fff;border-color:#14683b}
 .btg{display:flex;gap:6px;margin:10px 0 2px}
 .btg button{flex:1;background:#fff;color:#14683b;border:1px solid #cfe0d5;border-radius:10px;padding:7px 0;font-size:15px;font-weight:700;margin:0}
@@ -439,7 +439,7 @@ let SEG='today';
 function segApply(){
   ['today','group','hist','log','chat'].forEach(function(k){const e=document.getElementById('seg_'+k);if(e)e.style.display=(k===SEG?'block':'none')});
   try{chatTick()}catch(e){}
-  var dv=document.getElementById('v27');if(dv)dv.style.display=(role=='m'&&SEG!=='today')?'none':'';
+  var dv=document.getElementById('v27');if(dv)dv.style.display=(SEG!=='today')?'none':'';
   const b=document.getElementById('segbar');if(!b)return;
   b.innerHTML=[['today','இன்று'],['group','குழு'],['hist','வரலாறு'],['log','Log'],['chat','அரட்டை']].map(function(x){return '<button class="'+(SEG===x[0]?'on':'')+'" onclick="segGo(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');
 }
