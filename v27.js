@@ -31,9 +31,9 @@
     if(!u.length)return '';
     var w=+((S.waivers||{})[String(me)]||0);
     var h=w>0?'<div class="card"><b>எனது அபராத தள்ளுபடிகள்</b><div id="v27log">ஏற்றுகிறது...</div></div>':'';
-    h+='<div class="card"><b>நிலுவை நாட்கள்</b><p style="font-size:13px">கட்டாத ஒவ்வொரு நாளையும் இங்கே செலுத்தலாம். admin சரிபார்த்த பிறகே கணக்கில் சேரும்.</p>';
+    h+='<div class="card"><b>நிலுவை நாட்கள்</b><p style="font-size:15px">கட்டாத ஒவ்வொரு நாளையும் இங்கே செலுத்தலாம். admin சரிபார்த்த பிறகே கணக்கில் சேரும்.</p>';
     u.forEach(function(x){
-      h+='<p>'+dmy(x.day)+' · '+R2(x.amount)+' <button onclick="V27.pay(\''+x.day+'\')">இந்த நாள் செலுத்தினேன்</button></p>';
+      h+='<p>'+dmy(x.day)+' · '+R2(x.amount)+' <button class="w" onclick="V27.pay(\''+x.day+'\')">இந்த நாள் செலுத்தினேன்</button></p>';
     });
     return h+'</div>';
   }
@@ -43,11 +43,11 @@
     var st=start();
     var h='';
     h+='<div class="card"><b>பணம் பதிவு செய் (உறுப்பினர் தட்டவில்லை)</b>'
-      +'<p style="font-size:13px">உறுப்பினர் பணம் கொடுத்துவிட்டு போனில் தட்டவில்லை என்றால் இங்கே பதிவு செய்யுங்கள். நேரடியாக உறுதி செய்யப்பட்டதாகச் சேரும்; அவரது வரலாற்றிலும் தெரியும்.</p>'
+      +'<p style="font-size:15px">உறுப்பினர் பணம் கொடுத்துவிட்டு போனில் தட்டவில்லை என்றால் இங்கே பதிவு செய்யுங்கள். நேரடியாக உறுதி செய்யப்பட்டதாகச் சேரும்; அவரது வரலாற்றிலும் தெரியும்.</p>'
       +sel('v27m1')+' <input type="date" id="v27d1" min="'+st+'" max="'+S.today+'" value="'+S.today+'">'
       +'<button onclick="V27.payPrev()">பார்</button><div id="v27p1"></div></div>';
     h+='<div class="card"><b>அபராதம் நீக்கு</b>'
-      +'<p style="font-size:13px">எவ்வளவு, எத்தனை நாட்கள் என்று பார்த்த பிறகே உறுதி செய்யுங்கள். நீக்கம் பதிவாகும்; அவரது அட்டையில் "தள்ளுபடி" என்று தெரியும்.</p>'
+      +'<p style="font-size:15px">எவ்வளவு, எத்தனை நாட்கள் என்று பார்த்த பிறகே உறுதி செய்யுங்கள். நீக்கம் பதிவாகும்; அவரது அட்டையில் "தள்ளுபடி" என்று தெரியும்.</p>'
       +sel('v27m2')
       +' <select id="v27r2" onchange="V27.reasonChg()">'
       +'<option value="1">1. தாமதமாகக் குழுவில் சேர்ந்தவர்</option>'
@@ -60,7 +60,7 @@
       +'</select> <input id="v27n2" maxlength="80" placeholder="காரணத்தை எழுதுங்கள்" style="display:none">'
       +'<button onclick="V27.waivePrev()">பார்</button><div id="v27p2"></div></div>';
     h+='<div class="card"><b>புதிய உறுப்பினர் மாற்றம்</b>'
-      +'<p style="font-size:13px">தொடக்க நாளிலிருந்து இன்று வரை கட்டாத நாட்களை சேமிப்பில் வரவு வைத்து, அந்தத் தொகையை நிலையான தவணைப்படி கடனாக மாற்றும்; அந்த நாட்களின் அபராதம் நீக்கப்படும்.</p>'
+      +'<p style="font-size:15px">தொடக்க நாளிலிருந்து இன்று வரை கட்டாத நாட்களை சேமிப்பில் வரவு வைத்து, அந்தத் தொகையை நிலையான தவணைப்படி கடனாக மாற்றும்; அந்த நாட்களின் அபராதம் நீக்கப்படும்.</p>'
       +sel('v27m3')+'<button onclick="V27.convPrev()">பார்</button><div id="v27p3"></div></div>';
     return h;
   }
@@ -73,16 +73,16 @@
     if(role=='m'&&me){var w=+((S.waivers||{})[String(me)]||0);var key=me+':'+w;
       if(w>0&&P.logFor!==key){P.logFor=key;call({action:'admTool',op:'log',member:String(me)}).then(function(j){
         var e=E('v27log');if(!e)return;
-        if(!j.ok||!j.log||!j.log.length){e.innerHTML='<p style="font-size:13px">பதிவு இல்லை</p>';return}
-        e.innerHTML=j.log.map(function(r){return '<p style="font-size:13px">'+esc(r.at)+' · '+R2(r.amount)+' · <b>'+esc(r.reason||'')+'</b><br><span style="color:#666">'+esc(r.detail||'')+' · '+esc(r.by||'')+'</span></p>'}).join('');
+        if(!j.ok||!j.log||!j.log.length){e.innerHTML='<p style="font-size:15px">பதிவு இல்லை</p>';return}
+        e.innerHTML=j.log.map(function(r){return '<p style="font-size:15px">'+esc(r.at)+' · '+R2(r.amount)+' · <b>'+esc(r.reason||'')+'</b><br><span style="color:#666">'+esc(r.detail||'')+' · '+esc(r.by||'')+'</span></p>'}).join('');
       });}}
     if(role=='a'){if(P.pay)paintPay();if(P.waive)paintWaive();if(P.conv)paintConv();}
   }
   function paintPay(){
     var p=P.pay,e=E('v27p1');if(!e||!p)return;
-    if(p.dup){e.innerHTML='<p style="color:#b3261e"><b>'+esc(nm2(p.member))+' – '+dmy(p.day)+'</b> ஏற்கனவே பதிவாகியுள்ளது. மீண்டும் பதிவு செய்ய முடியாது.</p>';return}
+    if(p.dup){e.innerHTML='<p style="color:#b36b00"><b>'+esc(nm2(p.member))+' – '+dmy(p.day)+'</b> ஏற்கனவே பதிவாகியுள்ளது. மீண்டும் பதிவு செய்ய முடியாது.</p>';return}
     e.innerHTML='<p><b>'+esc(nm2(p.member))+'</b> · '+dmy(p.day)+' · '+R2(p.amount)+'</p>'
-      +'<p style="font-size:13px">இது உறுதி செய்யப்பட்ட சேமிப்பாக நேரடியாகச் சேரும் (admin பதிவு).</p>'
+      +'<p style="font-size:15px">இது உறுதி செய்யப்பட்ட சேமிப்பாக நேரடியாகச் சேரும் (admin பதிவு).</p>'
       +'<button onclick="V27.payGo()">ஆம், பதிவு செய்</button> <button class="w" onclick="V27.clear(1)">வேண்டாம்</button>';
   }
   function paintWaive(){
@@ -90,8 +90,8 @@
     if(p.left<=0){e.innerHTML='<p><b>'+esc(nm2(p.member))+'</b> நீக்க அபராதம் இல்லை. (தவறிய நாட்கள் '+p.missed.length+' · அபராதம் '+R2(p.owed)+' · ஏற்கனவே தள்ளுபடி '+R2(p.waived)+' · செலுத்தியது '+R2(p.paid)+')</p>';return}
     var dl=p.missed.length?p.missed.map(function(x){return dmy(x)}).join(', '):'—';
     e.innerHTML='<p><b>'+esc(nm2(p.member))+'</b></p>'
-      +'<p style="font-size:13px">தவறிய நாட்கள் ('+p.missed.length+'): '+dl+'<br>அபராதம் '+R2(p.owed)+' · ஏற்கனவே தள்ளுபடி '+R2(p.waived)+' · செலுத்தியது '+R2(p.paid)+'</p>'
-      +'<p style="font-size:13px">காரணம்: <b>'+esc(p.reason||'—')+'</b></p>'
+      +'<p style="font-size:15px">தவறிய நாட்கள் ('+p.missed.length+'): '+dl+'<br>அபராதம் '+R2(p.owed)+' · ஏற்கனவே தள்ளுபடி '+R2(p.waived)+' · செலுத்தியது '+R2(p.paid)+'</p>'
+      +'<p style="font-size:15px">காரணம்: <b>'+esc(p.reason||'—')+'</b></p>'
       +'<p><b>இப்போது நீக்கப்படுவது: '+R2(p.left)+'</b></p>'
       +'<button onclick="V27.waiveGo()">ஆம், நீக்கு</button> <button class="w" onclick="V27.clear(2)">வேண்டாம்</button>';
   }
@@ -100,7 +100,7 @@
     if(!p.days.length){e.innerHTML='<p><b>'+esc(nm2(p.member))+'</b> கட்டாத நாள் எதுவும் இல்லை. மாற்ற வேண்டியதில்லை.</p>';return}
     var first=p.days[0].day,last=p.days[p.days.length-1].day;
     e.innerHTML='<p><b>'+esc(nm2(p.member))+'</b></p>'
-      +'<p style="font-size:13px">கட்டாத நாட்கள் '+p.days.length+' ('+dmy(first)+' – '+dmy(last)+') · மொத்தம் '+R2(p.total)+'<br>'
+      +'<p style="font-size:15px">கட்டாத நாட்கள் '+p.days.length+' ('+dmy(first)+' – '+dmy(last)+') · மொத்தம் '+R2(p.total)+'<br>'
       +'கடன்: '+p.plan.n+' தவணை · வட்டி '+p.plan.rate+'% · வட்டி '+R2(p.plan.interest)+' · மொத்தம் '+R2(p.plan.total)+' · நாளைக்கு '+R2(p.plan.daily)+(p.plan.last!=p.plan.daily?' (கடைசி '+R2(p.plan.last)+')':'')+'<br>'
       +'அபராதம் நீக்கப்படுவது: '+R2(p.fine)+' (ஏற்கனவே தள்ளுபடி '+R2(p.waived)+')</p>'
       +'<button onclick="V27.convGo()">ஆம், மாற்று</button> <button class="w" onclick="V27.clear(3)">வேண்டாம்</button>';
@@ -166,3 +166,4 @@
   window.render=function(){var out;try{out=_r.apply(null,arguments)}catch(e){}try{draw()}catch(e){}return out};
   try{draw()}catch(e){}
 })();
+
